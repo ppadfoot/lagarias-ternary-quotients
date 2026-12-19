@@ -69,6 +69,16 @@ pdflatex -halt-on-error ternary_cantor_quotients.tex
 
 [Source archive](https://ppadfoot.github.io/lagarias-ternary-quotients/ternary-cantor-quotients-v4-sources.zip) · [SHA-256 checksums](SHA256SUMS) · [Citation file](CITATION.cff)
 
+## Lean formalization
+
+The [`lean/`](lean/) directory contains a Lean 4 / Mathlib formalization of every numbered result of the paper. It includes the finite certificates, the Hausdorff dimension bounds in $\mathbb Z_3$, the counting asymptotics and the polynomial classification. The proofs contain no `sorry` and use only Lean's standard axioms. The only result taken from outside is the asymptotic $M_H(X)=X/2+o(X)$ used in Section 3.4. It enters as an explicit hypothesis of those comparison statements. [`lean/README.md`](lean/README.md) maps each statement of the paper to its Lean theorem.
+
+~~~sh
+cd lean
+lake exe cache get
+lake build
+~~~
+
 ## Revision history and citation
 
 [Version 3.0.0](https://github.com/ppadfoot/ternary-cantor-quotients/releases/tag/v3.0.0) proved a power lower bound with exponent about 0.69173. Version 4 proves linear growth, exhibits the oscillation and gives the two-parameter classification. It retains the exceptional family, its dimension estimate, the constructions for consecutive exponents and the result for 289. [Versions 1–3](https://github.com/ppadfoot/ternary-cantor-quotients/releases) remain available. Please cite this revision as follows.
