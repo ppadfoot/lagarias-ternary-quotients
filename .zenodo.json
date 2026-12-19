@@ -1,0 +1,56 @@
+{
+  "title": "Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias's Problem 1.10",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Iuzhakov, Timofei"
+    }
+  ],
+  "publication_date": "2026-12-19",
+  "version": "4.0.0",
+  "language": "eng",
+  "license": "cc-by-4.0",
+  "description": "<p><a href=\"https://ppadfoot.github.io/lagarias-ternary-quotients/\">Article and abstract</a> · <a href=\"https://ppadfoot.github.io/lagarias-ternary-quotients/ternary-cantor-quotients-v4.pdf\">PDF</a> · <a href=\"https://github.com/ppadfoot/lagarias-ternary-quotients\">GitHub source and checks</a> · <a href=\"https://ppadfoot.github.io/\">Author website</a></p>\n<p>Which positive integers are quotients of two sums of distinct powers of three? Let M<sub>C</sub>(X) count such integers up to X. We prove X/8 ≤ M<sub>C</sub>(X) ≤ 5X/12 + O(log²(2X)), giving the order of growth in Problem 1.10 of Lagarias. The upper and lower limits of M<sub>C</sub>(X)/X differ by at least 1/12. Thus the set has positive lower density and no natural density.</p><p>On every interval [3<sup>k</sup>, 3<sup>k+1</sup>/2), a multiplier qualifies exactly when its least significant nonzero ternary digit is 1. The proof compares two partitions of the reachable input words in a multiplication graph. The exact count on this interval and the gap that follows force the oscillation.</p><p>An infinite family of primitive exceptions has positive-dimensional 3-adic Cantor intersections. We also classify local and universal representations for 3<sup>n</sup> + 3<sup>k</sup> − 2 with n &gt; k ≥ 1 and prove that every representation of 289 is universal.</p>\n<p>Version 4 replaces the power lower bound of version 3 and adds the two-parameter classification. The proofs are self-contained for these results. The separate comparison with Problem 1.11 in Section 3.4 uses an external asymptotic. The source archive includes five Python verification programs and their output. These are supplementary checks.</p>\n<p>Для целых частных двух сумм различных степеней тройки установлен линейный порядок роста в задаче 1.10 Лагариаса. Нижняя плотность положительна, а верхняя превышает нижнюю как минимум на 1/12.</p>",
+  "keywords": [
+    "Lagarias Problem 1.10",
+    "ternary Cantor numbers",
+    "Cantor integers",
+    "sums of distinct powers of three",
+    "integer quotients",
+    "ternary expansions",
+    "natural density",
+    "carry automata",
+    "3-adic Cantor set",
+    "Hausdorff dimension",
+    "OEIS A339636",
+    "universal representations"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ppadfoot/lagarias-ternary-quotients",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://ppadfoot.github.io/lagarias-ternary-quotients/",
+      "relation": "isIdenticalTo",
+      "scheme": "url",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/ppadfoot/ternary-cantor-quotients/releases/tag/v3.0.0",
+      "relation": "isNewVersionOf",
+      "scheme": "url",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.1112/jlms/jdn080",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    }
+  ],
+  "doi": "10.5281/zenodo.25409432"
+}

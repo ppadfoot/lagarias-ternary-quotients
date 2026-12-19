@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: Please cite the preprint using the preferred citation below.
+title: 'Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias''s Problem 1.10'
+authors:
+- family-names: Iuzhakov
+  given-names: Timofei
+version: 4.0.0
+date-released: '2026-12-19'
+url: https://ppadfoot.github.io/lagarias-ternary-quotients/
+keywords:
+- Lagarias Problem 1.10
+- ternary Cantor numbers
+- Cantor integers
+- sums of distinct powers of three
+- integer quotients
+- ternary expansions
+- natural density
+- carry automata
+- 3-adic Cantor set
+- Hausdorff dimension
+- OEIS A339636
+- universal representations
+doi: 10.5281/zenodo.25409432
+preferred-citation:
+  type: unpublished
+  authors:
+  - family-names: Iuzhakov
+    given-names: Timofei
+  title: 'Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias''s Problem 1.10'
+  version: 4.0.0
+  year: 2026
+  url: https://doi.org/10.5281/zenodo.25409432
+  notes: Preprint, version 4.0.0, dated 19 December 2026.
+  doi: 10.5281/zenodo.25409432

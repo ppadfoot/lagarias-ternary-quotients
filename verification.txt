@@ -1,0 +1,181 @@
+
+first_interval.py
+M = 37, (words, states) [(1, 1), (3, 3), (5, 5), (7, 7), (7, 8), (8, 9)]
+scale   integers   quotients   maximum shortest input length
+    1          2           2               1
+    2          5           4               1
+    3         14           9               4
+    4         41          23               9
+    5        122          64              16
+    6        365         186              23
+    7       1094         551              30
+    8       3281        1645              42
+    9       9842        4926              54
+   10      29525       14768              63
+First-interval tests passed for 44291 integers
+Envelope checked up to 6560, quotients = 2463, sporadic exceptions = 13
+Three-point identity checked for k = 0,...,7
+
+predecessors.py
+{
+  "status": "PASS",
+  "symbolic_rows": 18,
+  "symbolic_carry_choices": 384,
+  "formal_variables": [
+    "X=16^k",
+    "Y=T_j"
+  ],
+  "base_k0_states": 65,
+  "base_choices": 260,
+  "redundant_instantiations": [
+    {
+      "k": 1,
+      "states": 88,
+      "predecessor_choices": 352
+    },
+    {
+      "k": 2,
+      "states": 126,
+      "predecessor_choices": 504
+    },
+    {
+      "k": 3,
+      "states": 164,
+      "predecessor_choices": 656
+    },
+    {
+      "k": 4,
+      "states": 202,
+      "predecessor_choices": 808
+    },
+    {
+      "k": 5,
+      "states": 240,
+      "predecessor_choices": 960
+    },
+    {
+      "k": 10,
+      "states": 430,
+      "predecessor_choices": 1720
+    },
+    {
+      "k": 25,
+      "states": 1000,
+      "predecessor_choices": 4000
+    },
+    {
+      "k": 100,
+      "states": 3850,
+      "predecessor_choices": 15400
+    }
+  ],
+  "scope": "finite symbolic carry images and polynomial register identities; high-bit inequalities and witness bridge proved in text",
+  "proof_sha256": "c7297e8dceedfe4ead3d0f4a5f7f6a94a2cb7064c72d21c62d330294fb619e91"
+}
+
+cycles.py
+{
+  "status": "PASS",
+  "symbolic_polynomial_identities": 7,
+  "scope": "Symbolic identities prove all k with digit-pattern argument; finite digitwise checks are supplemental.",
+  "samples": [
+    {
+      "k": 0,
+      "M": 601,
+      "prefix_length": 10,
+      "loop_lengths": [
+        3,
+        12
+      ],
+      "simple_lower_bound": 0.0420619835714305,
+      "moran_lower_bound": 0.09778536653173253
+    },
+    {
+      "k": 1,
+      "M": 50281,
+      "prefix_length": 20,
+      "loop_lengths": [
+        7,
+        18
+      ],
+      "simple_lower_bound": 0.025237190142858298,
+      "moran_lower_bound": 0.054329634404055194
+    },
+    {
+      "k": 2,
+      "M": 4074361,
+      "prefix_length": 32,
+      "loop_lengths": [
+        11,
+        30
+      ],
+      "simple_lower_bound": 0.015388530574913595,
+      "moran_lower_bound": 0.033425900657704746
+    },
+    {
+      "k": 3,
+      "M": 330024841,
+      "prefix_length": 44,
+      "loop_lengths": [
+        15,
+        42
+      ],
+      "simple_lower_bound": 0.011068943045113288,
+      "moran_lower_bound": 0.024143063151327485
+    },
+    {
+      "k": 4,
+      "M": 26732013721,
+      "prefix_length": 56,
+      "loop_lengths": [
+        19,
+        54
+      ],
+      "simple_lower_bound": 0.008642873336595308,
+      "moran_lower_bound": 0.01889650784574675
+    },
+    {
+      "k": 5,
+      "M": 2165293113001,
+      "prefix_length": 68,
+      "loop_lengths": [
+        23,
+        66
+      ],
+      "simple_lower_bound": 0.0070890983547354765,
+      "moran_lower_bound": 0.015523466798031973
+    }
+  ]
+}
+
+two_parameters.py
+Checked k=1 for 168 exponents and both constructions for 6972 pairs, including 83 boundary cases.
+
+polynomials.py
+{
+  "status": "PASS",
+  "python": "3.12.16",
+  "scope": "Complete coefficient-level carry certificate for 289; finite k-family regression tests supplement the symbolic proof. Not proof-assistant verification.",
+  "universal_289": {
+    "states": 32,
+    "edges": 42,
+    "return_core_states": 20,
+    "closed_discarded_states": 12,
+    "core_polynomial_identities": 26,
+    "independent_digit_pair_tests": 580,
+    "exact_return_words": 256,
+    "negative_controls": 2,
+    "explicit_witness": [
+      280,
+      80920
+    ]
+  },
+  "explicit_family": {
+    "integer_witnesses": 64,
+    "exact_nonzero_remainders": 63,
+    "telescoping_identities": 126,
+    "coefficient_comparisons": 91581
+  }
+}
+
+All five verification programs passed.
