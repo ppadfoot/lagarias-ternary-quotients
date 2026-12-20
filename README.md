@@ -1,89 +1,86 @@
-# Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias's Problem 1.10
+# Integer quotients of ternary Cantor numbers: carry paths in Lagarias's Problems 1.10 and 1.11
 
-**Timofei Iuzhakov** · Research preprint · **v4.0.0** · 19 December 2026 · [Contact](mailto:yuzhakovtimofei@gmail.com)
+Contact email: <yuzhakovtimofei@gmail.com>
 
-[**Read the paper (PDF, 22 pages)**](ternary-cantor-quotients-v4.pdf) · [DOI 10.5281/zenodo.25409432](https://doi.org/10.5281/zenodo.25409432) · [Article and abstract](https://ppadfoot.github.io/lagarias-ternary-quotients/) · [LaTeX](ternary_cantor_quotients.tex) · [Python checks](checks/) · [Verification log](verification.txt) · [BibTeX](CITATION.bib) · [Author website](https://ppadfoot.github.io/)
+**Timofei Iuzhakov** · Manuscript version **5.0.0** · 20 December 2026
 
-**Which positive integers are quotients of two sums of distinct powers of three?** The number up to $X$ grows linearly. Their proportion has no limit. This gives the order of growth in [Problem 1.10 of Jeffrey C. Lagarias, *Ternary expansions of powers of 2*](https://doi.org/10.1112/jlms/jdn080), numbered Problem 1 in the [arXiv version](https://arxiv.org/abs/math/0512006).
+[Article and abstract](https://zenodo.org/records/25440483) · [Archived preprint (DOI 10.5281/zenodo.25440483)](https://doi.org/10.5281/zenodo.25440483) · [Read the paper (PDF)](ternary-cantor-quotients-v5.pdf) · [LaTeX source](ternary_cantor_quotients.tex) · [Lean 4 proofs](formalization/Lagarias.lean) · [Download the formalization (ZIP)](https://github.com/ppadfoot/lagarias-ternary-quotients/releases/download/v5.0.0/lagarias-lean.zip) · [GitHub release](https://github.com/ppadfoot/lagarias-ternary-quotients/releases/tag/v5.0.0) · [BibTeX](CITATION.bib) · [Author website](https://ppadfoot.github.io/)
 
-## The counting theorem
+Which positive integers are quotients of two sums of distinct powers of three? And for which positive integers $M$ does the set of 3-adic integers $x$ for which both $x$ and $Mx$ have ternary digits in $\{0,1\}$ have positive Hausdorff dimension?
 
-Let $\mathcal D$ be the nonnegative integers with ternary digits in $\{0,1\}$. Define $M_C(X)$ to count positive integers $M\le X$ for which $N,MN\in\mathcal D$ for some positive integer $N$. Count each multiplier only once. Using digits $0$ and $2$ instead gives the same quotients, since the common factor of two cancels.
+These are the two counting questions in Problems 1.10 and 1.11 of Jeffrey C. Lagarias, [*Ternary expansions of powers of 2*](https://doi.org/10.1112/jlms/jdn080). The two proportions behave differently.
 
-$$
-\frac X8\le M_C(X)\le \frac{5X}{12}+O\!\left(\log^2(2X)\right).
-$$
+## Main results
 
-For $f(X)=M_C(X)/X$, Theorem 1.1 gives
+**Problem 1.10.** Let $C(X)$ count the integer quotients up to $X$, each counted once. For $X\geq 1$,
 
 $$
-\limsup_{X\to\infty} f(X)-\liminf_{X\to\infty} f(X)\ge\frac{1}{12}.
+\frac X8\leq C(X)\leq\frac{5X}{12}+O(\log^2(2X)),\qquad
+\limsup_{X\to\infty}\frac{C(X)}X-\liminf_{X\to\infty}\frac{C(X)}X\geq\frac1{12}.
 $$
 
-The set therefore has positive lower density and no natural density. The exact values of both limits remain open in this paper.
+The set has positive lower density and no natural density. For example, 23 integers from 81 through 121 are quotients. The next 41 integers contribute none. The same pattern recurs at every power of three.
 
-## Where the oscillation comes from
+![Number of quotients counted from 81 to each cutoff through 242. The count stays at 23 from 121 through 162.](count.svg)
 
-For $Q=3^k$ the interval from $Q$ to $3Q$ has three parts.
-
-| Multiplier | Result |
-| --- | --- |
-| $Q\le M<3Q/2$ | A witness exists exactly when the least significant nonzero ternary digit of $M$ is 1. |
-| $3Q/2\le M\le 2Q$ | There are no quotients. |
-| $2Q<M<3Q$ | The same digit test is necessary. It misses exceptions, including 601. |
-
-The criterion in the first interval follows from a balance between two partitions of reachable words in the ternary multiplication graph. The count in that interval is exactly $(Q+2k+3)/4$. Together with the gap, it forces the following identity regardless of what happens in the third part.
+**Problem 1.11.** Write $M_H(X)$ for the number of positive multipliers up to $X$ giving a 3-adic intersection of positive Hausdorff dimension. Then
 
 $$
-f(3Q/2)-\frac{f(Q)+2f(2Q)}3=\frac{Q+2k-1}{12Q}.
+M_H(X)=\frac X2+o(X).
 $$
 
-![Cumulative count beginning at 81, with a plateau at 23 across the gap from 121.5 to 162](count.svg)
+**What connects them?** A finite witness gives a nontrivial return to zero in the graph of multiplication carries. Positive dimension requires two distinguishable return paths at some reachable state. The first test implies the second. For every $M=621\cdot81^k-20$ with $k\geq0$, beginning with 601, the second test succeeds and the first fails. See [the three tests](formalization/ZeroCut.lean).
 
-For $Q=81$ the counter starts at zero just before 81 and reaches 63 by 242. The highlighted gap accounts for the flat segment at 23. The graph uses the carry search in [first_interval.py](checks/first_interval.py).
+## Formal verification in Lean 4
 
-## Finite witnesses, 3-adic intersections and polynomial identities
+Start with [Lagarias.lean](formalization/Lagarias.lean). The statements use ordinary ternary digits and Mathlib’s Hausdorff dimension on the 3-adic integers. The [theorem index](formalization/Index.md) links 141 selected declarations to their source lines.
 
-- **Sections 4–5.** The integers $621\cdot3^{4k}-20$ for $k\ge0$ have no finite witness. Each lies outside the two elementary obstructions, and its 3-adic Cantor intersection $C(1,M)$ has positive Hausdorff dimension. See [Bai, Meleshko, Riasat and Shallit](https://arxiv.org/abs/2202.13694) and [OEIS A339636](https://oeis.org/A339636).
-- **Section 6.** A representation $P(3)=M Q(3)$ by nonzero 0/1 polynomials is universal if $Q$ divides $P$ in $\mathbb Z[t]$. Otherwise it is local. For $M=3^n+3^k-2$ with $n>k\ge1$, only universal representations occur for $k=1$. For $k\ge2$ only local ones occur if $n<2k$, and both types occur if $n\ge2k$.
-- **Section 7.** Every representation of 289 is universal, with common quotient $1-t^2-t^3+t^4+t^5$. This addresses the question for 289 in [Anders, Dawsey, Reznick and Sisneros-Thiry, arXiv v1](https://arxiv.org/abs/2308.07252v1).
+| Result | Lean declaration | Paper |
+| --- | --- | --- |
+| Linear bounds and oscillation | `problem_1_10` | Theorem 1.1 |
+| Coincidence on the first interval | `first_interval` | §§1–4 |
+| Density one half | `problem_1_11` | Theorem 7.5 |
+| Gaps and relative oscillation | `comparison` | §7 |
 
-The [related paper on 3-adic exceptional sets](https://github.com/ppadfoot/lagarias-zero-dimension) supplies the asymptotic used only in Section 3.4 for comparison with Lagarias's Problem 1.11. The main counting theorem is independent of it. [Erdős Problem 406](https://www.erdosproblems.com/406) asks about powers of two themselves. Allowing an arbitrary denominator leaves that question open.
+The four declarations above are in `Cantor.Lagarias`. For the integer core alone, use Lean **4.19.0** with its standard library.
 
-## Reproduce the checks
+```sh
+cd formalization
+lean --trust=0 standalone/Lagarias110.lean
+```
 
-Use Python 3.10 or later with its standard library. Run the following in the directory containing the source. The program runs each check in a temporary directory with assertions enabled.
+For the full proof, from `formalization/` with Lean **4.19.0** and the pinned Mathlib dependency, run
 
-~~~sh
-python3 run_checks.py
-~~~
+```sh
+lake exe cache get
+python3 verify.py -j 3
+```
 
-The carry-only search tests 44,291 integers across ten first intervals. It checks the global counting identities through 6,560. The remaining scripts verify the reverse carry certificate, return cycles, polynomial constructions and the certificate for 289. The parameter tests include 6,972 pairs with both types and 83 boundary cases among them. Finite tests supplement the proofs for arbitrary parameters. The paper has no claim of formal verification.
+The verifier rebuilds 73 local modules in a clean directory, checks axiom dependencies of 1,931 theorem declarations including automatically generated lemmas, compares selected statements with the recorded output, and checks the standalone file. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
-Compile the self-contained source with a standard TeX Live installation including Latin Modern, the AMS packages, mathtools and microtype. Run pdfLaTeX twice to resolve cross-references, then repeat if requested.
+[Build instructions](formalization/README.md) · [Standalone proof](formalization/standalone/Lagarias110.lean) · [Printed statements](formalization/Statements.txt) · [Verification log](verification.log) · [Release checksums](SHA256SUMS)
 
-~~~sh
-pdflatex -halt-on-error ternary_cantor_quotients.tex
-pdflatex -halt-on-error ternary_cantor_quotients.tex
-~~~
+## Version history and scope
 
-[Source archive](https://ppadfoot.github.io/lagarias-ternary-quotients/ternary-cantor-quotients-v4-sources.zip) · [SHA-256 checksums](SHA256SUMS) · [Citation file](CITATION.cff)
+Version 5 proves the density used as an external input in [version 4](https://doi.org/10.5281/zenodo.25409432). The proof of the limit in Section 7 is qualitative. The earlier [Lean branch for version 4](https://github.com/ppadfoot/lagarias-ternary-quotients/tree/lean-formalization) assumes the density statement for its comparison. The [v5.0.0 formalization](https://github.com/ppadfoot/lagarias-ternary-quotients/tree/v5.0.0/formalization) proves it. The [Python checks](checks/README.md) and files marked v4 are retained for the earlier paper.
 
-## Revision history and citation
+The exact lower and upper densities of the integer quotients remain open. The counting results here do not resolve Erdős problem 406.
 
-[Version 3.0.0](https://github.com/ppadfoot/ternary-cantor-quotients/releases/tag/v3.0.0) proved a power lower bound with exponent about 0.69173. Version 4 proves linear growth, exhibits the oscillation and gives the two-parameter classification. It retains the exceptional family, its dimension estimate, the constructions for consecutive exponents and the result for 289. [Versions 1–3](https://github.com/ppadfoot/ternary-cantor-quotients/releases) remain available. Please cite this revision as follows.
+## Citation
 
-~~~bibtex
+```bibtex
 @unpublished{iuzhakov2026cantorquotients,
   author  = {Iuzhakov, Timofei},
-  title   = {Integer quotients of ternary {Cantor} numbers: linear growth and oscillation in {Lagarias}'s {Problem 1.10}},
+  title   = {Integer quotients of ternary {Cantor} numbers: carry paths in {Lagarias}'s {Problems 1.10 and 1.11}},
   year    = {2026},
   month   = dec,
-  note    = {Preprint, version 4.0.0, 19 December 2026},
-  doi     = {10.5281/zenodo.25409432},
-  url     = {https://doi.org/10.5281/zenodo.25409432},
-  keywords = {Cantor integers, ternary expansions, natural density, 3-adic Cantor set}
+  note    = {Preprint, version 5.0.0, 20 December 2026},
+  doi     = {10.5281/zenodo.25440483},
+  url     = {https://doi.org/10.5281/zenodo.25440483},
+  keywords = {Cantor integers, ternary expansions, natural density, 3-adic Cantor set, Lean 4}
 }
-~~~
+```
 
-The author used ChatGPT and Codex for mathematical exploration, proof development, editing, verification programs and internal review. This is a preprint. The AI reviews are internal and do not constitute independent external peer review.
+[Zenodo](https://doi.org/10.5281/zenodo.25440483) · [Citation file](CITATION.cff) · [All versions](https://doi.org/10.5281/zenodo.25409431)
+
+OpenAI ChatGPT and Codex assisted with the mathematical arguments, writing, Lean development and internal review. This is a preprint.

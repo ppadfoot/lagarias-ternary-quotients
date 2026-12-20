@@ -1,0 +1,81 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Built Periodic
+Built Denominator
+Built Balance
+Built Cone
+Built Packing
+Built Digits
+Built Shell
+Built Band
+Built Residue
+Built Branch
+Built Polynomial
+Built Counting
+Built LossAux
+Built Order
+Built Delay
+Built SieveCore
+Built Primitive
+Built TwoExponents
+Built SieveLift
+Built RealTrace
+Built Returns
+Built Sieve13
+Built Upper
+Built CarryGraph
+Built Asymptotic
+Built Main
+Built Classification
+Built Branching
+Built ClosedWalk
+Built Streams
+Built SieveSquarefree
+Built Coding
+Built Weight
+Built Dichotomy
+Built Kraft
+Built Loss
+Built HarmonicShell
+Built PackBound
+Built VarLen
+Built Unified
+Built Content
+Built Slow
+Built Variable
+Built Examples
+Built Tail
+Built MetricBase
+Built Limits
+Built LossEffective
+Built MetricBudget
+Built LimitsComparison
+Built LossSeries
+Built Local
+Built LimitsShifts
+Built DensityLift
+Built MetricConstant
+Built MetricCriterion
+Built MetricTree
+Built DensityUnit
+Built ShiftFacts
+Built MetricLower
+Built Types
+Built CantorQuotients
+Built MetricUpper
+Built LimitsEnvelope
+Built PolyBridge
+Built MetricDimension
+Built LimitsComplete
+Built MetricPadic
+Built MetricExact
+Built ZeroCut
+Built Lagarias
+Built FourCycle
+Built TernaryProof
+Rechecking imports with --trust=0.
+Local modules checked: 73
+Kernel theorem declarations including generated lemmas: 1931
+Axioms: [Classical.choice, Quot.sound, propext]
+Checked 141 named declarations.
+Checked 13 named declarations.
+All checks passed.

@@ -1,0 +1,5 @@
+exclude:
+  - formalization/
+  - README.md
+  - checks/
+  - run_checks.py

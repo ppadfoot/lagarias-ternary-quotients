@@ -1,0 +1,3 @@
+Local modules checked: 73
+Kernel theorem declarations including generated lemmas: 1931
+Axioms: [Classical.choice, Quot.sound, propext]

@@ -2,41 +2,41 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias's Problem 1.10 | Timofei Iuzhakov</title>
-<meta name="description" content="Integer quotients of sums of distinct powers of three have positive lower density and no natural density. Timofei Iuzhakov on Lagarias's Problem 1.10.">
+<title>Integer quotients of ternary Cantor numbers: carry paths in Lagarias's Problems 1.10 and 1.11 | Timofei Iuzhakov</title>
+<meta name="description" content="Integer quotients of ternary Cantor numbers have no natural density. The multipliers giving positive-dimensional 3-adic intersections have density 1/2. Both results are formalized in Lean 4.">
 <meta name="author" content="Timofei Iuzhakov">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
 <link rel="canonical" href="https://ppadfoot.github.io/lagarias-ternary-quotients/">
 <link rel="stylesheet" href="paper.css">
 <link rel="sitemap" type="application/xml" href="https://ppadfoot.github.io/sitemap.xml">
-<link rel="alternate" type="application/pdf" href="https://ppadfoot.github.io/lagarias-ternary-quotients/ternary-cantor-quotients-v4.pdf" title="Preprint PDF">
+<link rel="alternate" type="application/pdf" href="https://zenodo.org/records/25440483/files/ternary-cantor-quotients-v5.pdf" title="Preprint PDF">
 <link rel="alternate" type="application/x-bibtex" href="https://ppadfoot.github.io/lagarias-ternary-quotients/CITATION.bib" title="BibTeX">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://ppadfoot.github.io/lagarias-ternary-quotients/">
-<meta property="og:title" content="Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias's Problem 1.10">
-<meta property="og:description" content="Integer quotients of sums of distinct powers of three have positive lower density and no natural density. Timofei Iuzhakov on Lagarias's Problem 1.10.">
+<meta property="og:title" content="Integer quotients of ternary Cantor numbers: carry paths in Lagarias's Problems 1.10 and 1.11">
+<meta property="og:description" content="Integer quotients of ternary Cantor numbers have no natural density. The multipliers giving positive-dimensional 3-adic intersections have density 1/2. Both results are formalized in Lean 4.">
 <meta property="og:image" content="https://ppadfoot.github.io/lagarias-ternary-quotients/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cumulative count of integer quotients between 81 and 242, showing the gap">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="citation_title" content="Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias's Problem 1.10">
+<meta name="citation_title" content="Integer quotients of ternary Cantor numbers: carry paths in Lagarias's Problems 1.10 and 1.11">
 <meta name="citation_author" content="Iuzhakov, Timofei">
-<meta name="citation_publication_date" content="2026/12/19">
-<meta name="citation_pdf_url" content="https://ppadfoot.github.io/lagarias-ternary-quotients/ternary-cantor-quotients-v4.pdf">
+<meta name="citation_publication_date" content="2026/12/20">
+<meta name="citation_pdf_url" content="https://zenodo.org/records/25440483/files/ternary-cantor-quotients-v5.pdf">
 <meta name="citation_abstract_html_url" content="https://ppadfoot.github.io/lagarias-ternary-quotients/">
 <meta name="citation_language" content="en">
-<meta name="citation_keywords" content="Lagarias Problem 1.10; ternary Cantor numbers; Cantor integers; sums of distinct powers of three; integer quotients; ternary expansions; natural density; carry automata; 3-adic Cantor set; Hausdorff dimension; OEIS A339636; universal representations">
+<meta name="citation_keywords" content="Lagarias Problem 1.10; ternary Cantor numbers; Cantor integers; sums of distinct powers of three; integer quotients; ternary expansions; natural density; carry automata; 3-adic Cantor set; Hausdorff dimension; OEIS A339636; universal representations; Lagarias Problem 1.11; Lean 4; formal verification">
 <meta name="citation_firstpage" content="1">
-<meta name="citation_lastpage" content="22">
-<meta name="citation_doi" content="10.5281/zenodo.25409432">
+<meta name="citation_lastpage" content="17">
+<meta name="citation_doi" content="10.5281/zenodo.25440483">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "@id": "https://doi.org/10.5281/zenodo.25409432",
-  "name": "Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias's Problem 1.10",
-  "headline": "Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias's Problem 1.10",
+  "@id": "https://doi.org/10.5281/zenodo.25440483",
+  "name": "Integer quotients of ternary Cantor numbers: carry paths in Lagarias's Problems 1.10 and 1.11",
+  "headline": "Integer quotients of ternary Cantor numbers: carry paths in Lagarias's Problems 1.10 and 1.11",
   "url": "https://ppadfoot.github.io/lagarias-ternary-quotients/",
   "author": {
     "@type": "Person",
@@ -44,10 +44,10 @@
     "name": "Timofei Iuzhakov",
     "url": "https://ppadfoot.github.io/"
   },
-  "datePublished": "2026-12-19",
-  "version": "4.0.0",
+  "datePublished": "2026-12-20",
+  "version": "5.0.0",
   "inLanguage": "en",
-  "description": "Integer quotients of sums of distinct powers of three have positive lower density and no natural density. Timofei Iuzhakov on Lagarias's Problem 1.10.",
+  "description": "Integer quotients of ternary Cantor numbers have no natural density. The multipliers giving positive-dimensional 3-adic intersections have density 1/2. Both results are formalized in Lean 4.",
   "keywords": [
     "Lagarias Problem 1.10",
     "ternary Cantor numbers",
@@ -60,16 +60,19 @@
     "3-adic Cantor set",
     "Hausdorff dimension",
     "OEIS A339636",
-    "universal representations"
+    "universal representations",
+    "Lagarias Problem 1.11",
+    "Lean 4",
+    "formal verification"
   ],
   "isAccessibleForFree": true,
   "encoding": {
     "@type": "MediaObject",
-    "contentUrl": "https://ppadfoot.github.io/lagarias-ternary-quotients/ternary-cantor-quotients-v4.pdf",
+    "contentUrl": "https://zenodo.org/records/25440483/files/ternary-cantor-quotients-v5.pdf",
     "encodingFormat": "application/pdf"
   },
-  "identifier": "10.5281/zenodo.25409432",
-  "abstract": "Which positive integers are quotients of two sums of distinct powers of three? Let M_C(X) count such integers up to X. We prove X/8 ≤ M_C(X) ≤ 5X/12 + O(log²(2X)), giving the order of growth in Problem 1.10 of Lagarias. The upper and lower limits of M_C(X)/X differ by at least 1/12. Thus the set has positive lower density and no natural density. On every interval [3^k, 3^(k+1)/2), a multiplier qualifies exactly when its least significant nonzero ternary digit is 1. The proof compares two partitions of the reachable input words in a multiplication graph. The exact count on this interval and the gap that follows force the oscillation. An infinite family of primitive exceptions has positive-dimensional 3-adic Cantor intersections. We also classify local and universal representations for 3^n + 3^k − 2 with n > k ≥ 1 and prove that every representation of 289 is universal.",
+  "identifier": "10.5281/zenodo.25440483",
+  "abstract": "Which positive integers are quotients of two sums of distinct powers of three? Let C(X) count these integers up to X. For Lagarias’s Problem 1.10 we prove X/8 ≤ C(X) ≤ 5X/12 + O(log²(2X)). The upper and lower limits of C(X)/X differ by at least 1/12, so the set has positive lower density and no natural density. For Problem 1.11 let MH(X) count the positive integers M up to X for which the set of 3-adic integers x such that both x and Mx have only digits 0 and 1 has positive Hausdorff dimension. We prove MH(X) = X/2 + o(X). Both questions concern return paths in a graph of carries. A finite quotient requires a return to zero. Positive dimension requires two distinguishable returns at some reachable state. The distinction explains an infinite family starting at 601. Each member has a unique normalized real solution and a positive-dimensional 3-adic intersection, yet admits no finite witness. We also classify polynomial representations for 3n + 3k − 2.",
   "citation": [
     {
       "@type": "ScholarlyArticle",
@@ -77,46 +80,47 @@
       "url": "https://doi.org/10.1112/jlms/jdn080"
     }
   ],
-  "isBasedOn": "https://github.com/ppadfoot/ternary-cantor-quotients/releases/tag/v3.0.0",
-  "discussionUrl": "https://github.com/ppadfoot/lagarias-ternary-quotients"
+  "isBasedOn": "https://doi.org/10.5281/zenodo.25409432",
+  "discussionUrl": "https://github.com/ppadfoot/lagarias-ternary-quotients",
+  "hasPart": {
+    "@type": "SoftwareSourceCode",
+    "codeRepository": "https://github.com/ppadfoot/lagarias-ternary-quotients/tree/v5.0.0/formalization",
+    "programmingLanguage": "Lean 4",
+    "name": "Lean proofs for Lagarias’s Problems 1.10 and 1.11"
+  }
 }
 </script>
 </head>
 <body>
 <header><a href="https://ppadfoot.github.io/">Timofei Iuzhakov</a><a href="https://ppadfoot.github.io/#papers">Papers</a><a href="#cite">Cite</a><a href="https://github.com/ppadfoot/lagarias-ternary-quotients">GitHub</a></header>
 <main>
-<p class="meta">Number theory &nbsp; / &nbsp; Preprint &nbsp; · &nbsp; v4.0.0 &nbsp; · &nbsp; 19 December 2026</p>
-<h1>Integer quotients of ternary Cantor numbers<span>Linear growth and oscillation in Lagarias’s Problem 1.10</span></h1>
-<p class="by"><a href="https://ppadfoot.github.io/">Timofei Iuzhakov</a> &nbsp; · &nbsp; 22 pages</p>
-<nav aria-label="Paper files"><a class="read" href="ternary-cantor-quotients-v4.pdf">Read the PDF</a><a href="https://doi.org/10.5281/zenodo.25409432">DOI 10.5281/zenodo.25409432</a><a href="ternary_cantor_quotients.tex">LaTeX</a><a href="ternary-cantor-quotients-v4-sources.zip">Source and checks</a><a href="CITATION.bib">BibTeX</a></nav>
-<section id="abstract"><h2>Abstract</h2><p>Which positive integers are quotients of two sums of distinct powers of three? Let M<sub>C</sub>(X) count such integers up to X. We prove X/8 ≤ M<sub>C</sub>(X) ≤ 5X/12 + O(log²(2X)), giving the order of growth in Problem 1.10 of Lagarias. The upper and lower limits of M<sub>C</sub>(X)/X differ by at least 1/12. Thus the set has positive lower density and no natural density.</p><p>On every interval [3<sup>k</sup>, 3<sup>k+1</sup>/2), a multiplier qualifies exactly when its least significant nonzero ternary digit is 1. The proof compares two partitions of the reachable input words in a multiplication graph. The exact count on this interval and the gap that follows force the oscillation.</p><p>An infinite family of primitive exceptions has positive-dimensional 3-adic Cantor intersections. We also classify local and universal representations for 3<sup>n</sup> + 3<sup>k</sup> − 2 with n &gt; k ≥ 1 and prove that every representation of 289 is universal.</p></section>
+<p class="meta">Number theory &nbsp; / &nbsp; Preprint &nbsp; · &nbsp; v5.0.0 &nbsp; · &nbsp; 20 December 2026</p>
+<h1>Integer quotients of ternary Cantor numbers<span>Carry paths in Lagarias’s Problems 1.10 and 1.11</span></h1>
+<p class="by"><a href="https://ppadfoot.github.io/">Timofei Iuzhakov</a> &nbsp; · &nbsp; 17 pages</p>
+<nav aria-label="Paper files"><a class="read" href="ternary-cantor-quotients-v5.pdf">Read the PDF</a><a href="https://doi.org/10.5281/zenodo.25440483">DOI 10.5281/zenodo.25440483</a><a href="https://github.com/ppadfoot/lagarias-ternary-quotients/blob/v5.0.0/formalization/Lagarias.lean">Lean 4 proofs</a><a href="ternary_cantor_quotients.tex">LaTeX</a><a href="https://github.com/ppadfoot/lagarias-ternary-quotients/releases/download/v5.0.0/lagarias-lean.zip">Lean ZIP</a><a href="CITATION.bib">BibTeX</a></nav>
+<section id="abstract"><h2>Abstract</h2><p>Which positive integers are quotients of two sums of distinct powers of three? Let C(X) count these integers up to X. For Lagarias’s Problem 1.10 we prove X/8 ≤ C(X) ≤ 5X/12 + O(log²(2X)). The upper and lower limits of C(X)/X differ by at least 1/12, so the set has positive lower density and no natural density.</p>
+<p>For Problem 1.11 let M<sub>H</sub>(X) count the positive integers M up to X for which the set of 3-adic integers x such that both x and Mx have only digits 0 and 1 has positive Hausdorff dimension. We prove M<sub>H</sub>(X) = X/2 + o(X).</p>
+<p>Both questions concern return paths in a graph of carries. A finite quotient requires a return to zero. Positive dimension requires two distinguishable returns at some reachable state. The distinction explains an infinite family starting at 601. Each member has a unique normalized real solution and a positive-dimensional 3-adic intersection, yet admits no finite witness. We also classify polynomial representations for 3<sup>n</sup> + 3<sup>k</sup> − 2.</p></section>
 <section class="example">
 <div><h2>Why the proportion oscillates</h2>
 <p>Take Q = 81. Exactly 23 integers from 81 through 121 are quotients. The next 41 integers, from 122 through 162, contribute none. The proportion drops across this gap.</p>
-<p>The same pattern of growth followed by a gap recurs at every power of three. Equation (3.5) quantifies the effect using just three values of the counting function.</p></div>
+<p>The same pattern of growth followed by a gap recurs at every power of three. Theorem 1.1 quantifies the oscillation.</p></div>
 <figure><img src="count.svg" alt="The count reaches 23 before the gap, stays flat through 162 and reaches 63 by 242." width="460" height="204"><figcaption>Quotients counted from 81 through 242. The right endpoint 243 belongs to the next scale.</figcaption></figure></section>
-<section><h2>Questions addressed</h2>
-<h3>What is the growth rate in Lagarias’s Problem 1.10?</h3>
-<p>The order is linear. Theorem 1.1 gives explicit bounds and proves failure of natural density. The question is Problem 1 in the <a href="https://arxiv.org/abs/math/0512006">arXiv version</a> of <a href="https://doi.org/10.1112/jlms/jdn080">Ternary expansions of powers of 2</a>. The paper leaves the exact lower and upper densities open.</p>
-<h3>Does positive 3-adic dimension imply a finite witness?</h3>
-<p>No. For each k ≥ 0, the integer 621 · 3<sup>4k</sup> − 20 has no positive finite witness, although its 3-adic Cantor intersection has positive Hausdorff dimension. Sections 4 and 5 prove both facts. See <a href="https://oeis.org/A339636">OEIS A339636</a>.</p>
-<h3>Which polynomial representations are universal?</h3>
-<p>For 3<sup>n</sup> + 3<sup>k</sup> − 2 with n &gt; k ≥ 2, the threshold is n = 2k. Below it only local representations exist. At or above it both types occur. For k = 1 and, separately, for 289, every representation is universal. See <a href="https://arxiv.org/abs/2308.07252v1">Anders, Dawsey, Reznick and Sisneros-Thiry</a>.</p>
-<h3>How does this relate to Erdős Problem 406?</h3>
-<p>The quotient problem allows a positive denominator. For the ternary digits of a power of two one needs the specific denominator 1. <a href="https://www.erdosproblems.com/406">Erdős Problem 406</a> remains outside the conclusions of this paper.</p></section>
-<section><h2>Sources and verification</h2><p>Version 4 replaces the power lower bound of <a href="https://github.com/ppadfoot/ternary-cantor-quotients/releases/tag/v3.0.0">version 3</a> and adds the two-parameter classification. The comparison in Section 3.4 uses an <a href="https://github.com/ppadfoot/lagarias-zero-dimension">independent estimate for positive dimension</a>.</p>
-<p>Run <code>python3 run_checks.py</code> in the extracted <a href="ternary-cantor-quotients-v4-sources.zip">source directory</a> with Python 3.10 or later. The proofs are in the paper. The <a href="verification.txt">verification log</a> records the computational checks. ChatGPT and Codex assisted with exploration, proof development, editing, implementation and internal review.</p>
-<nav><a href="https://github.com/ppadfoot/lagarias-ternary-quotients">GitHub project</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/ppadfoot/ternary-cantor-quotients/releases">Earlier versions</a></nav></section>
-<section id="cite"><h2>Cite this preprint</h2><p>Iuzhakov, Timofei (2026). <em>Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias's Problem 1.10</em>. Version 4.0.0. <a href="https://doi.org/10.5281/zenodo.25409432">DOI 10.5281/zenodo.25409432</a></p>
+
+<section><h2>Proofs in Lean 4</h2>
+<p>The <a href="https://github.com/ppadfoot/lagarias-ternary-quotients/blob/v5.0.0/formalization/Lagarias.lean">two main statements</a> use ternary digits and Hausdorff dimension on the 3-adic integers. The integer bounds need only the standard library. The full proof uses Lean 4.19.0 and Mathlib. Section 7 proves the density used in <a href="https://doi.org/10.5281/zenodo.25409432">version 4</a>.</p>
+<p>The problems are from Lagarias’s <a href="https://doi.org/10.1112/jlms/jdn080">Ternary expansions of powers of 2</a>. The exact lower and upper densities of the integer quotients remain open.</p>
+<nav><a href="https://github.com/ppadfoot/lagarias-ternary-quotients/tree/v5.0.0/formalization">Build instructions</a><a href="https://github.com/ppadfoot/lagarias-ternary-quotients/blob/v5.0.0/formalization/Index.md">Theorem index</a><a href="https://github.com/ppadfoot/lagarias-ternary-quotients/releases/tag/v5.0.0">GitHub release</a><a href="verification.log">Verification log</a><a href="SHA256SUMS">Checksums</a></nav></section>
+<section id="cite"><h2>Cite this preprint</h2><p>Iuzhakov, Timofei (2026). <em>Integer quotients of ternary Cantor numbers: carry paths in Lagarias's Problems 1.10 and 1.11</em>. Version 5.0.0. <a href="https://doi.org/10.5281/zenodo.25440483">DOI 10.5281/zenodo.25440483</a></p>
 <pre><code>@unpublished{iuzhakov2026cantorquotients,
   author  = {Iuzhakov, Timofei},
-  title   = {Integer quotients of ternary {Cantor} numbers: linear growth and oscillation in {Lagarias}'s {Problem 1.10}},
+  title   = {Integer quotients of ternary {Cantor} numbers: carry paths in {Lagarias}'s {Problems 1.10 and 1.11}},
   year    = {2026},
   month   = dec,
-  note    = {Preprint, version 4.0.0, 19 December 2026},
-  doi     = {10.5281/zenodo.25409432},
-  url     = {https://doi.org/10.5281/zenodo.25409432},
-  keywords = {Cantor integers, ternary expansions, natural density, 3-adic Cantor set}
+  note    = {Preprint, version 5.0.0, 20 December 2026},
+  doi     = {10.5281/zenodo.25440483},
+  url     = {https://doi.org/10.5281/zenodo.25440483},
+  keywords = {Cantor integers, ternary expansions, natural density, 3-adic Cantor set, Lean 4}
 }</code></pre><nav><a href="CITATION.bib">BibTeX</a><a href="CITATION.cff">CITATION.cff</a><a href="https://ppadfoot.github.io/citations.html">All citations</a></nav></section>
 </main><footer><a href="https://ppadfoot.github.io/">Timofei Iuzhakov</a><a href="mailto:yuzhakovtimofei@gmail.com">Contact</a><a href="https://github.com/ppadfoot/lagarias-ternary-quotients">GitHub</a></footer>
 </body></html>

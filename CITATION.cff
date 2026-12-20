@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: Please cite the preprint using the preferred citation below.
-title: 'Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias''s Problem 1.10'
+title: 'Integer quotients of ternary Cantor numbers: carry paths in Lagarias''s Problems 1.10 and 1.11'
 authors:
 - family-names: Iuzhakov
   given-names: Timofei
-version: 4.0.0
-date-released: '2026-12-19'
-url: https://ppadfoot.github.io/lagarias-ternary-quotients/
+version: 5.0.0
+date-released: '2026-12-20'
+url: https://doi.org/10.5281/zenodo.25440483
 keywords:
 - Lagarias Problem 1.10
 - ternary Cantor numbers
@@ -20,15 +20,19 @@ keywords:
 - Hausdorff dimension
 - OEIS A339636
 - universal representations
-doi: 10.5281/zenodo.25409432
+- Lagarias Problem 1.11
+- Lean 4
+- formal verification
+doi: 10.5281/zenodo.25440483
 preferred-citation:
   type: unpublished
   authors:
   - family-names: Iuzhakov
     given-names: Timofei
-  title: 'Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias''s Problem 1.10'
-  version: 4.0.0
+  title: 'Integer quotients of ternary Cantor numbers: carry paths in Lagarias''s Problems 1.10 and 1.11'
+  version: 5.0.0
   year: 2026
-  url: https://doi.org/10.5281/zenodo.25409432
-  notes: Preprint, version 4.0.0, dated 19 December 2026.
-  doi: 10.5281/zenodo.25409432
+  url: https://doi.org/10.5281/zenodo.25440483
+  notes: Preprint, version 5.0.0, dated 20 December 2026.
+  doi: 10.5281/zenodo.25440483
+repository-code: https://github.com/ppadfoot/lagarias-ternary-quotients

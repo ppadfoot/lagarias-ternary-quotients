@@ -1,0 +1,12 @@
+name = "ternaryproof"
+version = "0.2.0"
+defaultTargets = ["TernaryProof"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "TernaryProof"
+roots = ["TernaryProof", "Balance", "Digits", "Cone", "Band", "Counting", "Upper", "Asymptotic", "Main", "Delay", "Primitive", "Periodic", "Returns", "CarryGraph", "Streams", "Coding", "Dichotomy", "Residue", "Branch", "Denominator", "ClosedWalk", "Unified", "Kraft", "Content", "Branching", "Packing", "Polynomial", "TwoExponents", "Classification", "Local", "Types", "CantorQuotients", "Shell", "Order", "Weight", "PackBound", "LossAux", "Loss", "Slow", "Tail", "HarmonicShell", "LossEffective", "LossSeries", "SieveCore", "SieveLift", "Sieve13", "Limits", "LimitsComparison", "DensityLift", "DensityUnit", "MetricBase", "VarLen", "MetricTree", "MetricLower", "MetricUpper", "Variable", "MetricDimension", "MetricPadic", "MetricConstant", "MetricExact", "Lagarias", "Examples", "SieveSquarefree", "LimitsEnvelope", "LimitsShifts", "LimitsComplete", "MetricBudget", "MetricCriterion", "RealTrace", "ZeroCut", "ShiftFacts", "PolyBridge", "FourCycle"]

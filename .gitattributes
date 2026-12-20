@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.pdf binary
+*.zip binary
+*.png binary
+index.html linguist-documentation
+paper.css linguist-documentation
+count.svg linguist-documentation

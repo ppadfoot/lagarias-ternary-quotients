@@ -1,0 +1,429 @@
+Cantor.balance_strict {k : ℕ} {f g : ℕ → ℕ}
+  (h : ∀ (x : ℕ), Cantor.Word k x → f (3 * x) + f (3 * x + 1) ≤ g x + g (x + 3 ^ k))
+  (h0 : f 0 + f 1 < g 0 + g (3 ^ k)) : Cantor.wordSum (k + 1) f < Cantor.wordSum (k + 1) g
+Cantor.Growth.grows {m i k : ℕ} (B : Cantor.BandData (3 ^ k) m) (hn : ¬Cantor.Growth.Mark (3 ^ k) m i 1) :
+  Cantor.wordSum (k + 1) (Cantor.Growth.flag (3 ^ k) m i) <
+    Cantor.wordSum (k + 1) (Cantor.Growth.flag (3 ^ k) m (i + 1))
+Cantor.bounded_witness {k m : ℕ} (hk : k > 0) (hl : 3 ^ k ≤ m) (hr : 2 * m < 3 * 3 ^ k) (hu : Cantor.Low m) :
+  ∃ n, 0 < n ∧ n % 3 = 1 ∧ Cantor.Dig n ∧ Cantor.Dig (m * n) ∧ n < 3 ^ (2 ^ k - 1)
+Cantor.band {k m : ℕ} (hl : 3 ^ k ≤ m) (hr : 2 * m < 3 * 3 ^ k) : Cantor.Good m ↔ Cantor.Low m
+Cantor.gap {k m : ℕ} (hl : 3 * 3 ^ k ≤ 2 * m) (hu : m ≤ 2 * 3 ^ k) : ¬Cantor.Good m
+Cantor.count_low (n : ℕ) : 2 * Cantor.count Cantor.Low n = n + Cantor.ones n
+Cantor.prefix_formula {k r : ℕ} (hr : 2 * r < 3 ^ k) :
+  2 * Cantor.count Cantor.Good (3 ^ k + r) = 2 * Cantor.count Cantor.Good (3 ^ k - 1) + 2 + r + Cantor.ones r
+Cantor.count_envelope {k n : ℕ} (l : 2 * 3 ^ k ≤ n) (u : n ≤ 6 * 3 ^ k) :
+  let m := min n (Cantor.half (k + 2));
+  8 * (Cantor.count Cantor.Good n + Cantor.count Cantor.Sporadic n) + 3 * 3 ^ k =
+    4 * (m + Cantor.ones m) + 1 + 2 * (k + 1) ^ 2
+Cantor.three_points (k : ℕ) :
+  4 * Cantor.count Cantor.Good (2 * 3 ^ k) + 1 = 4 * Cantor.count Cantor.Good (3 ^ k) + 3 ^ k + 2 * k
+Cantor.linear {n k : ℕ} (l : 3 ^ k ≤ n) (u : n < 3 * 3 ^ k) :
+  n + 6 + 2 * k * (k + 2) ≤ 8 * Cantor.count Cantor.Good n ∧
+    12 * Cantor.count Cantor.Good n ≤ 5 * n + 3 * (k + 1) ^ 2 + 4
+Cantor.separated (N : ℕ) :
+  ∃ a b, N < a ∧ N < b ∧ a * b + 12 * (a * Cantor.count Cantor.Good b) ≤ 12 * (b * Cantor.count Cantor.Good a)
+Cantor.no_density : ¬Cantor.CauchyRatios (Cantor.count Cantor.Good)
+Cantor.problem_1_10 :
+  (∀ (n : ℕ), 0 < n → n + 1 ≤ 8 * Cantor.count Cantor.Good n) ∧
+    (∀ (m n : ℕ), 3 ^ max m 7 ≤ n → 12 * m * Cantor.count Cantor.Good n ≤ (5 * m + 1) * n) ∧
+      ∀ (N : ℕ),
+        ∃ a b, N < a ∧ N < b ∧ a * b + 12 * (a * Cantor.count Cantor.Good b) ≤ 12 * (b * Cantor.count Cantor.Good a)
+Cantor.Delay.canonical {Q M k : ℕ} (hs : Q = 27 * 81 ^ k) (hm : M + 20 = 23 * Q) :
+  Cantor.Delay.Trace Q M Cantor.Delay.input (Cantor.Delay.output k)
+Cantor.Delay.unique {Q M : ℕ} {v w a b : ℕ → ℕ} (scale : ∃ k, Q = 27 * 81 ^ k) (hm : M + 20 = 23 * Q)
+  (t : Cantor.Delay.Trace Q M v w) (u : Cantor.Delay.Trace Q M a b) : v = a ∧ w = b
+Cantor.Delay.rigidity {Q M : ℕ} {v w : ℕ → ℕ} (scale : ∃ k, Q = 27 * 81 ^ k) (hm : M + 20 = 23 * Q)
+  (t : Cantor.Delay.Trace Q M v w) (n : ℕ) : 20 * v n + 1 = 81 ^ (n + 1)
+Cantor.Delay.sporadic (k : ℕ) : ¬Cantor.Good (621 * 3 ^ (4 * k) - 20)
+Cantor.primitive_sporadic (k : ℕ) : Cantor.Sporadic (621 * 3 ^ (4 * k) - 20)
+Cantor.primitive_increasing {i j : ℕ} (h : i < j) : 621 * 3 ^ (4 * i) - 20 < 621 * 3 ^ (4 * j) - 20
+Cantor.primitive_unbounded (N : ℕ) : ∃ m, N < m ∧ m % 3 = 1 ∧ Cantor.Sporadic m
+Cantor.Returns.returns (k : ℕ) :
+  Cantor.Returns.Returns (621 * 81 ^ k - 20) (69 * 81 ^ k) (if k = 0 then 10 else 12 * k + 8) (4 * k + 3)
+    (if k = 0 then 12 else 12 * k + 6)
+Cantor.Returns.familyBranches (k n : ℕ) :
+  let a := 4 * k + 3;
+  let b := if k = 0 then 12 else 12 * k + 6;
+  let p := if k = 0 then 10 else 12 * k + 8;
+  Cantor.Returns.Prefixes (621 * 81 ^ k - 20) 0 (69 * 81 ^ k) (p + n) (b - 1) (Cantor.Returns.cutCount a b n) ∧
+    2 ^ (n / b) ≤ Cantor.Returns.cutCount a b n
+Cantor.Walk.good_iff_two_returns {M : ℕ} (hm : 0 < M) : Cantor.Good M ↔ Cantor.Walk.TwoReturns (Cantor.Walk.Carry M) 0
+Cantor.Walk.admitted_iff_carry {M : ℕ} {u : Cantor.Walk.Stream} :
+  Cantor.Walk.Admitted M u ↔ ∃ v, v 0 = 0 ∧ ∀ (i : ℕ), Cantor.Walk.Carry M (v i) (u i) (v (i + 1))
+Cantor.Walk.admitted_periodic {M : ℕ} {u : Cantor.Walk.Stream} (hm : 0 < M)
+  (noTwo : ∀ (c : ℕ), Cantor.Walk.Path (Cantor.Walk.Carry M) 0 c → ¬Cantor.Walk.TwoReturns (Cantor.Walk.Carry M) c)
+  (hu : Cantor.Walk.Admitted M u) : ∃ s p, 0 < p ∧ Cantor.Walk.PeriodicFrom u s p
+Cantor.Walk.dichotomy {M : ℕ} (hm : 0 < M) :
+  (Cantor.Walk.Branches M ↔ Cantor.Walk.BinaryCode M) ∧ (Cantor.Walk.BinaryCode M ↔ ¬Cantor.Walk.CountableInputs M)
+Cantor.Walk.family_two_returns (k : ℕ) :
+  Cantor.Walk.Path (Cantor.Walk.Carry (621 * 81 ^ k - 20)) 0 (69 * 81 ^ k) ∧
+    Cantor.Walk.TwoReturns (Cantor.Walk.Carry (621 * 81 ^ k - 20)) (69 * 81 ^ k)
+Cantor.Walk.family_binary_code (k : ℕ) : Cantor.Walk.BinaryCode (621 * 81 ^ k - 20)
+Cantor.Walk.kraft (c : ℕ → Cantor.Walk.Address) (r : ℕ → ℕ)
+  (h : ∀ (u : Cantor.Walk.Address), ∃ i, ∀ j < r i, u j = c i j) :
+  ∃ N D, (∀ i < N, r i ≤ D) ∧ 2 ^ D ≤ Cantor.Walk.sumTo (fun i => 2 ^ (D - r i)) N
+Cantor.Walk.code_cover {M : ℕ} (h : Cantor.Walk.BinaryCode M) :
+  ∃ l k,
+    0 < k ∧
+      ∀ (U : ℕ → Cantor.Walk.Stream → Prop) (r : ℕ → ℕ),
+        (∀ (u : Cantor.Walk.Stream), Cantor.Walk.Admitted M u → ∃ i, U i u) →
+          (∀ (i : ℕ) (u v : Cantor.Walk.Stream), U i u → U i v → ∀ j < r i, u (l + k * j) = v (l + k * j)) →
+            ∃ N D, (∀ i < N, r i ≤ D) ∧ 2 ^ D ≤ Cantor.Walk.sumTo (fun i => 2 ^ (D - r i)) N
+Cantor.Walk.admitted_shift {M : ℕ} {u : Cantor.Walk.Stream} (s : ℕ) :
+  Cantor.Walk.Admitted (3 ^ s * M) u ↔ Cantor.Walk.Admitted M u
+Cantor.Walk.code_shift {M : ℕ} (s : ℕ) : Cantor.Walk.BinaryCode (3 ^ s * M) ↔ Cantor.Walk.BinaryCode M
+Cantor.Walk.trivial_of_not_low {M : ℕ} {u : Cantor.Walk.Stream} (hm : 0 < M) (h : ¬Cantor.Low M)
+  (a : Cantor.Walk.Admitted M u) (i : ℕ) : u i = 0
+Cantor.Walk.first_location {M k : ℕ} (l : 3 ^ k ≤ M) (r : 2 * M < 3 * 3 ^ k) :
+  (Cantor.Low M ↔ Cantor.Good M) ∧
+    (Cantor.Good M ↔ Cantor.Walk.TwoReturns (Cantor.Walk.Carry M) 0) ∧
+      (Cantor.Walk.TwoReturns (Cantor.Walk.Carry M) 0 ↔ Cantor.Walk.Branches M) ∧
+        (Cantor.Walk.Branches M ↔ Cantor.Walk.BinaryCode M) ∧
+          (Cantor.Walk.BinaryCode M ↔ ¬Cantor.Walk.CountableInputs M)
+Cantor.Walk.three_readings (k : ℕ) :
+  let m := 621 * 81 ^ k - 20;
+  let q := 27 * 81 ^ k;
+  (∀ (v w : ℕ → ℕ), Cantor.Delay.Trace q m v w ↔ v = Cantor.Delay.input ∧ w = Cantor.Delay.output k) ∧
+    Cantor.Sporadic m ∧
+      ¬Cantor.Walk.TwoReturns (Cantor.Walk.Carry m) 0 ∧
+        (Cantor.Walk.Path (Cantor.Walk.Carry m) 0 (69 * 81 ^ k) ∧
+            Cantor.Walk.TwoReturns (Cantor.Walk.Carry m) (69 * 81 ^ k)) ∧
+          Cantor.Walk.BinaryCode m ∧ ¬Cantor.Walk.CountableInputs m
+Cantor.Walk.shifted_family (k s : ℕ) :
+  let m := 3 ^ s * (621 * 81 ^ k - 20);
+  ¬Cantor.Good m ∧ Cantor.Walk.BinaryCode m ∧ ¬Cantor.Walk.CountableInputs m
+Cantor.Walk.metric_location {M : ℕ} (hm : 0 < M) :
+  (Cantor.Good M ↔ Cantor.Walk.TwoReturns (Cantor.Walk.Carry M) 0) ∧
+    (Cantor.Walk.PositiveContent M ↔ Cantor.Walk.Branches M) ∧
+      (Cantor.Walk.PositiveContent M ↔ ¬Cantor.Walk.CountableInputs M)
+Cantor.Walk.good_has_content {M : ℕ} (h : Cantor.Good M) : Cantor.Walk.PositiveContent M
+Cantor.Walk.coincidence {M k : ℕ} (l : 3 ^ k ≤ M) (r : 2 * M < 3 * 3 ^ k) :
+  (Cantor.Good M ↔ Cantor.Walk.PositiveContent M) ∧ (Cantor.Walk.PositiveContent M ↔ Cantor.Low M)
+Cantor.Walk.separation (k s : ℕ) :
+  let m := 3 ^ s * (621 * 81 ^ k - 20);
+  ¬Cantor.Good m ∧ Cantor.Walk.PositiveContent m
+Cantor.residue_obstruction {g k : ℕ} (hg : g % 24 = 13) : ¬(2 % g = 3 ^ k % g ∨ (2 + 3 ^ k) % g = 0)
+Cantor.Walk.two_returns_or_denominator {M g : ℕ} (hm : M % 3 = 1) (hg : g % 24 = 13) (hq : g ∣ M + 1) :
+  (∃ c, Cantor.Walk.Path (Cantor.Walk.Carry M) 0 c ∧ Cantor.Walk.TwoReturns (Cantor.Walk.Carry M) c) ∨
+    ∃ d, Cantor.CantorDen d ∧ d ∣ M + 1 ∧ d.gcd g ≠ 1
+Cantor.Walk.two_returns_of_sieve {M g T : ℕ} (hm : M % 3 = 1) (hg : g % 24 = 13) (hq : g ∣ M + 1)
+  (rough : ∀ (a : ℕ), a ∣ g → 1 < a → T < a) (small : ∀ (d : ℕ), Cantor.CantorDen d → d ∣ M + 1 → d ≤ T) :
+  ∃ c, Cantor.Walk.Path (Cantor.Walk.Carry M) 0 c ∧ Cantor.Walk.TwoReturns (Cantor.Walk.Carry M) c
+Cantor.Walk.code_of_sieve {M g T : ℕ} (hm : M % 3 = 1) (hg : g % 24 = 13) (hq : g ∣ M + 1)
+  (rough : ∀ (a : ℕ), a ∣ g → 1 < a → T < a) (small : ∀ (d : ℕ), Cantor.CantorDen d → d ∣ M + 1 → d ≤ T) :
+  Cantor.Walk.BinaryCode M
+Cantor.Packing.injective {X d e x y n : ℕ} (p : Cantor.Packing.Point X d x) (q : Cantor.Packing.Point X e y)
+  (hn : X * X ≤ 3 ^ n) (h : Cantor.Packing.address d x n = Cantor.Packing.address e y n) : d = e ∧ x = y
+Cantor.Packing.count_denominators {X n L : ℕ} (ds : List ℕ) (nd : ds.Nodup)
+  (all : ∀ d ∈ ds, d ≤ X ∧ Cantor.CantorDen d ∧ Cantor.Packing.LongOrder d L) (hn : X * X ≤ 3 ^ n) :
+  ds.length * L ≤ 2 ^ n
+Cantor.Packing.shell_packing {m : ℕ} (hm : 100 ≤ m) (ds : List ℕ) (nd : ds.Nodup)
+  (all : ∀ d ∈ ds, d ≤ 3 ^ (3 * m ^ 4) ∧ Cantor.CantorDen d ∧ Cantor.Packing.LongOrder d (3 ^ (m - 1) ^ 4)) :
+  ds.length * 2 ^ m ≤ 3 ^ (3 * (m - 1) ^ 4)
+CantorTwo.explicit_pair {n k : ℕ} (hk : 0 < k) (hn : k < n) :
+  CantorTwo.Binary (CantorTwo.den n k) ∧
+    CantorTwo.Binary (CantorTwo.num n k) ∧
+      CantorTwo.den n k 0 = 1 ∧
+        CantorTwo.num n k 0 = 1 ∧
+          CantorTwo.den n k (CantorTwo.width n k - 1) = 1 ∧
+            CantorTwo.num n k (n + CantorTwo.width n k - 1) = 1 ∧
+              (∀ (i : ℕ), CantorTwo.width n k ≤ i → CantorTwo.den n k i = 0) ∧
+                (∀ (i : ℕ), n + CantorTwo.width n k ≤ i → CantorTwo.num n k i = 0) ∧
+                  ∀ (d : ℕ),
+                    n + CantorTwo.width n k ≤ d →
+                      CantorTwo.eval (CantorTwo.num n k) d = (3 ^ n + 3 ^ k - 2) * CantorTwo.eval (CantorTwo.den n k) d
+CantorTwo.consecutive {k : ℕ} (hk : 0 < k) : CantorTwo.width (k + 1) k = k * k
+CantorTwo.forcing {P Q H : CantorTwo.Seq} {n k : ℕ} (R : CantorTwo.Repr P Q n k) (hk : 0 < k) (hn : k < n)
+  (fh : CantorTwo.FiniteSeq H) (h : P = CantorTwo.mul H Q) : H = CantorTwo.G n k
+CantorTwo.no_universal {P Q : CantorTwo.Seq} {n k : ℕ} (R : CantorTwo.Repr P Q n k) (hk : 0 < k) (hn : k < n)
+  (hu : n < 2 * k) : ¬CantorTwo.Universal P Q
+CantorTwo.local_pair {n k : ℕ} (hk : 2 ≤ k) (hn : 2 * k ≤ n) :
+  ∃ P Q W,
+    CantorTwo.Binary P ∧
+      CantorTwo.Binary Q ∧
+        Q 0 = 1 ∧
+          CantorTwo.FiniteSeq Q ∧
+            CantorTwo.FiniteSeq W ∧
+              P ≠ CantorTwo.output n k Q ∧ P = fun i => CantorTwo.output n k Q i - 3 * W i + CantorTwo.shift 1 W i
+CantorTwo.classification {n k : ℕ} (hk : 0 < k) (hn : k < n) :
+  (CantorTwo.HasUniversal n k ↔ 2 * k ≤ n) ∧
+    (CantorTwo.HasLocal n k ↔ 2 ≤ k) ∧
+      ∀ (P Q H : CantorTwo.Seq),
+        CantorTwo.Repr P Q n k → CantorTwo.FiniteSeq H → P = CantorTwo.mul H Q → H = CantorTwo.G n k
+Cantor289.universal289 (P Q : List ℤ) (hp : Cantor289.Binary P) (hq : Cantor289.Binary Q)
+  (h : Cantor289.val P = 289 * Cantor289.val Q) (i : ℕ) : Cantor289.digit P i = Cantor289.hCoeff Q i
+Cantor.Lagarias.digits_iff (n : ℕ) : Cantor.Lagarias.ternary n ↔ Cantor.Dig n
+Cantor.Lagarias.repr_iff {m : ℕ} (hm : 0 < m) : Cantor.Lagarias.representable m ↔ Cantor.Good m
+Cantor.Lagarias.MC_eq : Cantor.Lagarias.MC = Cantor.Limits.C
+Cantor.Lagarias.MH_eq : Cantor.Lagarias.MH = Cantor.Limits.H
+Cantor.Lagarias.problem_1_10 :
+  (∀ (X : ℝ),
+      1 ≤ X →
+        X / 8 ≤ Cantor.Lagarias.MC X ∧ Cantor.Lagarias.MC X ≤ 5 * X / 12 + Real.log (2 * X) ^ 2 / Real.log 2 ^ 2) ∧
+    1 / 12 ≤
+      Filter.limsup (fun X => Cantor.Lagarias.MC X / X) Filter.atTop -
+        Filter.liminf (fun X => Cantor.Lagarias.MC X / X) Filter.atTop
+Cantor.Lagarias.problem_1_11 : Filter.Tendsto (fun X => Cantor.Lagarias.MH X / X) Filter.atTop (nhds (1 / 2))
+Cantor.Lagarias.comparison :
+  1 / 12 ≤ Filter.liminf (fun X => (Cantor.Lagarias.MH X - Cantor.Lagarias.MC X) / X) Filter.atTop ∧
+    3 / 16 ≤
+        Filter.liminf
+          (fun k =>
+            (Cantor.Lagarias.MH ↑(Cantor.Limits.edge k) - Cantor.Lagarias.MC ↑(Cantor.Limits.edge k)) /
+              ↑(Cantor.Limits.edge k))
+          Filter.atTop ∧
+      1 / 6 ≤
+        Filter.limsup (fun X => Cantor.Lagarias.MC X / Cantor.Lagarias.MH X) Filter.atTop -
+          Filter.liminf (fun X => Cantor.Lagarias.MC X / Cantor.Lagarias.MH X) Filter.atTop
+Cantor.Lagarias.first_interval {m k : ℕ} (h : 3 ^ k ≤ m) (t : 2 * m < 3 * 3 ^ k) :
+  (Cantor.Lagarias.representable m ↔ 0 < dimH (Cantor.Walk.padicSet m)) ∧
+    (0 < dimH (Cantor.Walk.padicSet m) ↔ ∃ s r, m = 3 ^ s * (3 * r + 1))
+Cantor.Lagarias.infinitely_many_separations (N : ℕ) :
+  ∃ m, N < m ∧ m % 3 = 1 ∧ ¬Cantor.Lagarias.representable m ∧ 0 < dimH (Cantor.Walk.padicSet m)
+Cantor.Limits.theorem_1_1 :
+  (∀ (X : ℝ),
+      1 ≤ X → X / 8 ≤ Cantor.Limits.C X ∧ Cantor.Limits.C X ≤ 5 * X / 12 + Real.log (2 * X) ^ 2 / Real.log 2 ^ 2) ∧
+    1 / 12 ≤ Filter.limsup Cantor.Limits.ratio Filter.atTop - Filter.liminf Cantor.Limits.ratio Filter.atTop
+Cantor.Limits.real_densities :
+  1 / 8 ≤ Filter.liminf Cantor.Limits.ratio Filter.atTop ∧
+    Filter.limsup Cantor.Limits.ratio Filter.atTop ≤ 5 / 12 ∧
+      1 / 12 ≤ Filter.limsup Cantor.Limits.ratio Filter.atTop - Filter.liminf Cantor.Limits.ratio Filter.atTop
+Cantor.Limits.real_three (k : ℕ) :
+  let Q := 3 ^ k;
+  Cantor.Limits.ratio (3 * Q / 2) - (Cantor.Limits.ratio Q + 2 * Cantor.Limits.ratio (2 * Q)) / 3 =
+    (Q + 2 * ↑k - 1) / (12 * Q)
+Cantor.Limits.nat_densities :
+  1 / 8 ≤ Filter.liminf Cantor.Limits.ratioNat Filter.atTop ∧
+    Filter.limsup Cantor.Limits.ratioNat Filter.atTop ≤ 5 / 12 ∧
+      1 / 12 ≤ Filter.limsup Cantor.Limits.ratioNat Filter.atTop - Filter.liminf Cantor.Limits.ratioNat Filter.atTop
+Cantor.Limits.no_natural_density (d : ℝ) : ¬Filter.Tendsto Cantor.Limits.ratioNat Filter.atTop (nhds d)
+Cantor.Limits.no_real_density (d : ℝ) : ¬Filter.Tendsto Cantor.Limits.ratio Filter.atTop (nhds d)
+Cantor.Limits.scaled_profile {k : ℕ} {X : ℝ} (l : 2 * 3 ^ k ≤ X) (u : X ≤ 6 * 3 ^ k) :
+  let t := X / 3 ^ k;
+  |Cantor.Limits.ratio X + Cantor.Limits.loss X - if t ≤ 9 / 2 then 1 / 2 - 3 / (8 * t) else 15 / (8 * t)| ≤
+    2 * (↑k + 1) ^ 2 / X
+Cantor.Limits.shifted_injective : Function.Injective Cantor.Limits.shifted
+Cantor.Limits.shifted_properties (p : (_ : ℕ) × ℕ) :
+  ¬Cantor.Good (Cantor.Limits.shifted p) ∧ Cantor.Walk.PositiveContent (Cantor.Limits.shifted p)
+Cantor.Limits.triangle_size (t : ℕ) : (Cantor.Limits.triangle t).card = (t / 4 + 1) * (t + 1 - 2 * (t / 4))
+Cantor.Limits.shifted_count {X : ℝ} (hx : 1 ≤ X) (hy : 7 ≤ Real.log X / Real.log 3) :
+  let y := Real.log X / Real.log 3;
+  (y - 7) ^ 2 ≤ 8 * ↑(Cantor.Limits.shiftedSet X).card ∧ 8 * ↑(Cantor.Limits.shiftedSet X).card ≤ (y - 1) ^ 2
+Cantor.Limits.lower_loss :
+  Filter.limsup Cantor.Limits.loss Filter.atTop / 3 ≤ 5 / 16 - Filter.liminf Cantor.Limits.ratio Filter.atTop ∧
+    5 / 16 - Filter.liminf Cantor.Limits.ratio Filter.atTop ≤ Filter.limsup Cantor.Limits.loss Filter.atTop
+Cantor.Limits.upper_loss :
+  Filter.liminf Cantor.Limits.loss Filter.atTop ≤ 5 / 12 - Filter.limsup Cantor.Limits.ratio Filter.atTop ∧
+    5 / 12 - Filter.limsup Cantor.Limits.ratio Filter.atTop ≤ 3 * Filter.liminf Cantor.Limits.loss Filter.atTop
+Cantor.Limits.sparse_iff :
+  Filter.liminf Cantor.Limits.ratio Filter.atTop = 5 / 16 ∧ Filter.limsup Cantor.Limits.ratio Filter.atTop = 5 / 12 ↔
+    Filter.Tendsto (fun n => ↑(Cantor.count Cantor.Sporadic n) / ↑n) Filter.atTop (nhds 0)
+Cantor.Limits.inner_edge_iff :
+  Filter.liminf Cantor.Limits.ratio Filter.atTop = 5 / 16 ↔ Filter.Tendsto Cantor.Limits.loss Filter.atTop (nhds 0)
+Cantor.Limits.outer_edge_iff :
+  Filter.limsup Cantor.Limits.ratio Filter.atTop = 5 / 12 ↔ Filter.liminf Cantor.Limits.loss Filter.atTop = 0
+Cantor.Examples.witness34 :
+  34 * 31 = 1054 ∧
+    Cantor.Word 4 31 ∧
+      Cantor.Word 7 1054 ∧
+        Cantor.Good 34 ∧
+          Cantor.Examples.trace34 0 0 [1, 1, 0, 1, 0, 0] =
+            [(1, 9, 11, 5), (0, 12, 15, 6), (0, 4, 5, 2), (0, 10, 13, 4), (1, 3, 4, 1), (1, 1, 1, 1)]
+Cantor.Examples.returns52 :
+  Cantor.Returns.Path 52 0 24 6 337 ∧
+    Cantor.Returns.Path 52 24 24 3 12 ∧
+      Cantor.Returns.Path 52 24 24 4 37 ∧ ¬Cantor.Good 52 ∧ Cantor.Walk.PositiveContent 52
+Cantor.Examples.identity289 :
+  let Q := [1, 0, 1, 1, 0, 1];
+  let P := [1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1];
+  Cantor289.val Q = 280 ∧
+    Cantor289.val P = 80920 ∧
+      Cantor289.val P = 289 * Cantor289.val Q ∧ ∀ (i : ℕ), Cantor289.digit P i = Cantor289.hCoeff Q i
+Cantor.Examples.returns601 :
+  2 * 3 ^ 5 < 601 ∧
+    601 < 3 ^ 6 ∧
+      Cantor.Sporadic 601 ∧
+        Cantor.Returns.Path 601 0 69 10 6817 ∧
+          Cantor.Returns.Path 601 69 69 3 3 ∧ Cantor.Returns.Path 601 69 69 12 61354 ∧ Cantor.Walk.PositiveContent 601
+Cantor.Examples.first_cutoff {X : ℕ} (hx : X < 1803) (s k : ℕ) :
+  3 ^ s * (621 * 81 ^ k - 20) ≤ X ↔ 601 ≤ X ∧ s = 0 ∧ k = 0
+Cantor.Walk.variable_code {M c l a b : ℕ} (h : Cantor.Returns.Returns M c l a b) (ha : 0 < a) (hb : 0 < b) :
+  ∃ F,
+    (∀ (t : ℕ → Bool), Cantor.Walk.Admitted M (F t)) ∧
+      ∀ (t u : ℕ → Bool) (n : ℕ),
+        (∀ j < n, t j = u j) →
+          t n ≠ u n →
+            (∀ j < l + Cantor.Walk.len a b t n, F t j = F u j) ∧
+              F t (l + Cantor.Walk.len a b t n) ≠ F u (l + Cantor.Walk.len a b t n)
+Cantor.Walk.positive_iff_content {M : ℕ} (hm : 0 < M) : 0 < dimH (Cantor.Walk.Cset M) ↔ Cantor.Walk.PositiveContent M
+Cantor.Walk.positive_iff_integer_test (E : Set Cantor.Walk.Ternary) :
+  0 < dimH E ↔ ∃ l k, 0 < k ∧ Cantor.Walk.Budget E l k
+Cantor.Walk.Budget.measure_log {E : Set Cantor.Walk.Ternary} {l k : ℕ} (h : Cantor.Walk.Budget E l k) (hk : 0 < k) :
+  (Cantor.Walk.PrefixTree.rho ^ l) ^ (Real.logb 3 2 / ↑k) / 2 ≤
+    (MeasureTheory.Measure.hausdorffMeasure (Real.logb 3 2 / ↑k)) E
+Cantor.Walk.padic_image (M : ℕ) : Cantor.Walk.padicEval '' Cantor.Walk.Cset M = Cantor.Walk.padicSet M
+Cantor.Walk.padic_isometry {M : ℕ} {S : Set Cantor.Walk.Ternary} (h : S ⊆ Cantor.Walk.Cset M) :
+  Isometry fun x => Cantor.Walk.padicEval ↑x
+Cantor.Walk.padic_dimH (M : ℕ) : dimH (Cantor.Walk.padicSet M) = dimH (Cantor.Walk.Cset M)
+Cantor.Walk.padic_positive_iff_content {M : ℕ} (hm : 0 < M) :
+  0 < dimH (Cantor.Walk.padicSet M) ↔ Cantor.Walk.PositiveContent M
+Cantor.Walk.padic_location {M : ℕ} (hm : 0 < M) :
+  (Cantor.Good M ↔ Cantor.Walk.TwoReturns (Cantor.Walk.Carry M) 0) ∧
+    (0 < dimH (Cantor.Walk.padicSet M) ↔ Cantor.Walk.Branches M) ∧
+      (0 < dimH (Cantor.Walk.padicSet M) ↔ ¬(Cantor.Walk.padicSet M).Countable)
+Cantor.Walk.padic_coincidence {M k : ℕ} (u : 3 ^ k ≤ M) (v : 2 * M < 3 * 3 ^ k) :
+  (Cantor.Good M ↔ 0 < dimH (Cantor.Walk.padicSet M)) ∧ (0 < dimH (Cantor.Walk.padicSet M) ↔ Cantor.Low M)
+Cantor.Walk.padic_separation (k t : ℕ) :
+  let m := 3 ^ t * (621 * 81 ^ k - 20);
+  ¬Cantor.Good m ∧ 0 < dimH (Cantor.Walk.padicSet m)
+Cantor.Walk.padic_return_dimension {M l c a b : ℕ} (h : Cantor.Returns.Returns M c l a b) (ha : 0 < a) (hb : 0 < b) :
+  ∃ K d,
+    K ⊆ Cantor.Walk.padicSet M ∧
+      IsCompact K ∧
+        Cantor.Walk.Root a b d ∧
+          dimH K = ↑d ∧ (MeasureTheory.Measure.hausdorffMeasure ↑d) K = (Cantor.Walk.PrefixTree.rho ^ l) ^ ↑d
+Cantor.Walk.padic_family_exact :
+  ∃ θ,
+    1 < θ ∧
+      θ ^ 4 - θ ^ 3 - 1 = 0 ∧
+        ∀ (k : ℕ),
+          ∃ K d,
+            (∀ (t : ℕ), K ⊆ Cantor.Walk.padicSet (3 ^ t * (621 * 81 ^ k - 20))) ∧
+              IsCompact K ∧
+                Cantor.Walk.Root (4 * k + 3) (if k = 0 then 12 else 12 * k + 6) d ∧
+                  dimH K = ↑d ∧
+                    (MeasureTheory.Measure.hausdorffMeasure ↑d) K =
+                        (Cantor.Walk.PrefixTree.rho ^ if k = 0 then 10 else 12 * k + 8) ^ ↑d ∧
+                      Real.logb 3 θ / (4 * ↑k + 3) ≤ ↑d ∧ (↑d = Real.logb 3 θ / (4 * ↑k + 3) ↔ k = 0)
+Cantor.Delay.trace_iff_real {Q M : ℕ} {v w : ℕ → ℕ} :
+  Cantor.Delay.Trace Q M v w ↔
+    ∃ x y, Cantor.Delay.RealPair Q M x y ∧ Cantor.Delay.trunc81 x = v ∧ Cantor.Delay.trunc81 y = w
+Cantor.Delay.single_real_solution (k : ℕ) (x y : ℝ) :
+  Cantor.Delay.RealPair (27 * 81 ^ k) (621 * 81 ^ k - 20) x y ↔ x = 81 / 20 ∧ y = 93 + 3 / 20 - 3 / 81 ^ k
+Cantor.Delay.good_iff_zero_cut {M : ℕ} (hm : 0 < M) (s : ℕ) :
+  Cantor.Good M ↔ ∃ v w, Cantor.Delay.Trace (3 ^ s) M v w ∧ ∃ n, M * v n = 3 ^ s * w n
+Cantor.Delay.good_iff_real_zero_cut {M : ℕ} (hm : 0 < M) (s : ℕ) :
+  Cantor.Good M ↔
+    ∃ x y, Cantor.Delay.RealPair (3 ^ s) M x y ∧ ∃ n, M * Cantor.Delay.trunc81 x n = 3 ^ s * Cantor.Delay.trunc81 y n
+Cantor.Delay.reverse_paths {M : ℕ} {x y : ℝ} {s : ℕ} (h : Cantor.Delay.RealPair (3 ^ s) M x y) (i : ℕ) :
+  let c := Cantor.Delay.headCarry M (3 ^ s) x y;
+  0 < Cantor.Delay.trunc3 x i ∧
+    (∃ l, Cantor.Returns.Path M (c i) 0 l (Cantor.Delay.trunc3 x i)) ∧
+      ∃ a, Cantor.Delay.trunc3 x (i + 1) = 3 * Cantor.Delay.trunc3 x i + a ∧ Cantor.Walk.Carry M (c (i + 1)) a (c i)
+Cantor.Delay.cut_identity {M : ℕ} {x y : ℝ} {s : ℕ} (h : Cantor.Delay.RealPair (3 ^ s) M x y) (i : ℕ) :
+  let Q := 3 ^ s;
+  let c := Cantor.Delay.headCarry M Q x y i;
+  M * Cantor.Delay.trunc3 x i + c = Cantor.Delay.trunc3 (↑Q * y) i ∧
+    2 * c ≤ M ∧ ↑M * Cantor.Delay.tail3 x i = ↑c + Cantor.Delay.tail3 (↑Q * y) i
+Cantor.Delay.tail_gap {M : ℕ} {x y : ℝ} {s : ℕ} (h : Cantor.Delay.RealPair (3 ^ s) M x y) (i : ℕ) :
+  ↑M * Cantor.Delay.tail3 x i ≤ 1 / 2 ∨ 1 ≤ ↑M * Cantor.Delay.tail3 x i
+Cantor.Delay.meeting {M : ℕ} (hm : 0 < M) (s r : ℕ) (hr : M < 2 * 3 ^ r) :
+  (Cantor.Good M ↔
+      ∃ x y,
+        Cantor.Delay.RealPair (3 ^ s) M x y ∧
+          ∃ i, Cantor.Walk.Path (Cantor.Walk.Carry M) 0 (Cantor.Delay.headCarry M (3 ^ s) x y i)) ∧
+    (Cantor.Good M ↔ ∃ x y, Cantor.Delay.RealPair (3 ^ s) M x y ∧ ∃ i, Cantor.Delay.tail3 x i < 1 / ↑M) ∧
+      (Cantor.Good M ↔ ∃ x y, Cantor.Delay.RealPair (3 ^ s) M x y ∧ ∃ i, Cantor.Delay.Zeros x i r)
+Cantor.Delay.three_tests {M : ℕ} (hm : 0 < M) (s r : ℕ) (hr : M < 2 * 3 ^ r) :
+  (Cantor.Good M ↔ ∃ x y, Cantor.Delay.RealPair (3 ^ s) M x y ∧ ∃ i, Cantor.Delay.Zeros x i r) ∧
+    (Cantor.Good M ↔ Cantor.Walk.TwoReturns (Cantor.Walk.Carry M) 0) ∧
+      (0 < dimH (Cantor.Walk.padicSet M) ↔ Cantor.Walk.Branches M)
+Cantor.Delay.family_three_tests (k : ℕ) :
+  let m := 621 * 81 ^ k - 20;
+  let q := 27 * 81 ^ k;
+  (∀ (x y : ℝ), Cantor.Delay.RealPair q m x y ↔ x = 81 / 20 ∧ y = 93 + 3 / 20 - 3 / 81 ^ k) ∧
+    (∀ (x y : ℝ),
+        Cantor.Delay.RealPair q m x y →
+          ∀ (i : ℕ), ¬Cantor.Walk.Path (Cantor.Walk.Carry m) 0 (Cantor.Delay.headCarry m q x y i)) ∧
+      ¬Cantor.Good m ∧ 0 < dimH (Cantor.Walk.padicSet m)
+Cantor.period_bound {m n j Y : ℕ} (hj : 0 < j) (h : 3 ^ j % n = 1) (hn : 1 < n) (hY : 3 ≤ Y) (ha : ¬Cantor.many m n)
+  (hb : ¬Cantor.repeated Y n) (hc : ¬Cantor.overlap Y n) (hd : ¬Cantor.slow Y n) :
+  n ^ 2 ≤ Y ^ (4 * m + 5 * m ^ 2) * j ^ 5
+Cantor.fast_order {m n : ℕ} (hm : 100 ≤ m) (hl : 3 ^ (3 * (m - 1) ^ 4) < n) (ha : ¬Cantor.many m n)
+  (hb : ¬Cantor.repeated (3 ^ (5 * m)) n) (hc : ¬Cantor.overlap (3 ^ (5 * m)) n) (hd : ¬Cantor.slow (3 ^ (5 * m)) n) :
+  Cantor.Packing.LongOrder n (3 ^ (m - 1) ^ 4)
+Cantor.weight_dvd (X d : ℕ) (hd : 0 < d) : (Cantor.weight X fun n => d ∣ n) ≤ ↑(harmonic X) / ↑d
+Cantor.loss_many (X m : ℕ) : Cantor.weight X (Cantor.many m) ≤ ↑(harmonic X) ^ 2 / 2 ^ m
+Cantor.loss_repeated (X Y : ℕ) (hY : 0 < Y) : Cantor.weight X (Cantor.repeated Y) ≤ 2 * ↑(harmonic X) / ↑Y
+Cantor.loss_overlap (X Y : ℕ) (hY : 0 < Y) : Cantor.weight X (Cantor.overlap Y) ≤ ↑(harmonic X) ^ 3 / ↑Y
+Cantor.loss_slow (X m : ℕ) (hm : 1 ≤ m) : Cantor.weight X (Cantor.slow (3 ^ (5 * m))) ≤ 162 * ↑(harmonic X) / 3 ^ m
+Cantor.pack_good (m : ℕ) (hm : 100 ≤ m) :
+  (Cantor.weight (3 ^ (3 * m ^ 4)) fun d =>
+      3 ^ (3 * (m - 1) ^ 4) < d ∧
+        Cantor.CantorDen d ∧
+          ¬Cantor.many m d ∧
+            ¬Cantor.repeated (3 ^ (5 * m)) d ∧ ¬Cantor.overlap (3 ^ (5 * m)) d ∧ ¬Cantor.slow (3 ^ (5 * m)) d) ≤
+    (1 / 2) ^ m
+Cantor.shell_loss (m : ℕ) (hm : 100 ≤ m) :
+  (Cantor.weight (Cantor.edgeX m) fun d => Cantor.edgeX (m - 1) < d ∧ Cantor.CantorDen d) ≤ Cantor.errorX m
+Cantor.geometric_error (m : ℕ) (hm : 200 ≤ m) :
+  let H := ↑(harmonic (3 ^ (3 * m ^ 4)));
+  H ^ 2 / 2 ^ m + 2 * H / 3 ^ (5 * m) + H ^ 3 / 3 ^ (5 * m) + 162 * H / 3 ^ m + (1 / 2) ^ m ≤ (3 / 4) ^ m / 3
+Cantor.effective_denominator_tail (m X : ℕ) (hm : 200 ≤ m) :
+  (Cantor.weight X fun d => 3 ^ (3 * m ^ 4) < d ∧ Cantor.CantorDen d) ≤ (3 / 4) ^ m
+Cantor.cantor_den_summable : Summable fun d => (↑↑d)⁻¹
+Cantor.finite_tail {ε : ℝ} (he : 0 < ε) :
+  ∃ T, 3 ≤ T ∧ ∀ (X : ℕ), (Cantor.weight X fun d => T < d ∧ Cantor.CantorDen d) < ε
+Cantor.Sieve.gain {T P : ℕ} {K : Finset ℕ} (hT : 3 ≤ T) (block : Cantor.Sieve.Blocks T K)
+  (h : Cantor.Sieve.Modulus T K P) :
+  ∃ Q, Cantor.Sieve.Modulus T K Q ∧ Cantor.Sieve.ratio P + 1 / ↑(Cantor.Sieve.base T) ≤ Cantor.Sieve.ratio Q
+Cantor.sieve13 (T : ℕ) (hT : 3 ≤ T) :
+  Filter.Tendsto
+    (fun n => ↑(Cantor.count (fun q => ¬∃ g, g % 24 = 13 ∧ g ∣ q ∧ ∀ (a : ℕ), a ∣ g → 1 < a → T < a) n) / ↑n)
+    Filter.atTop (nhds 0)
+Cantor.sieve13_squarefree (T : ℕ) (hT : 3 ≤ T) :
+  Filter.Tendsto
+    (fun n =>
+      ↑(Cantor.count (fun q => ¬∃ g, g % 24 = 13 ∧ g ∣ q ∧ (∀ (a : ℕ), a ∣ g → 1 < a → T < a) ∧ Squarefree g) n) / ↑n)
+    Filter.atTop (nhds 0)
+Cantor.multiple_estimate (T X : ℕ) :
+  ↑(Cantor.count (Cantor.badMultiple T) X) ≤ ↑X * Cantor.weight X fun d => T < d ∧ Cantor.CantorDen d
+Cantor.unit_density_zero : Filter.Tendsto (fun n => ↑(Cantor.count Cantor.unitLoss n) / ↑n) Filter.atTop (nhds 0)
+Cantor.density_recurrence (n : ℕ) :
+  Cantor.count Cantor.Walk.PositiveContent n + Cantor.count Cantor.unitLoss n =
+    Cantor.count Cantor.Walk.PositiveContent (n / 3) + (n + 2) / 3
+Cantor.density : Cantor.Limits.Density
+Cantor.candidate_shift (s m : ℕ) : Cantor.Candidate (3 ^ s * m) ↔ Cantor.Candidate m
+Cantor.sporadic_shift (s m : ℕ) : Cantor.Sporadic (3 ^ s * m) ↔ Cantor.Sporadic m
+Cantor.Limits.shifted_sporadic (p : (_ : ℕ) × ℕ) : Cantor.Sporadic (Cantor.Limits.shifted p)
+Cantor.slope_sharp (x : ℝ) :
+  (∀ (k M c d : ℕ), d = 3 ^ k → M = 3 * c + 1 → 3 * d < M → 2 * M < 9 * d → ↑c ≤ x * ↑d) ↔ 3 / 2 ≤ x
+Cantor.Walk.root_unique {a b : ℕ} (ha : 0 < a) (hb : 0 < b) : ∃! s, Cantor.Walk.Root a b s
+Cantor.Walk.fixed_code {M c l a b E X Y : ℕ} (entry : Cantor.Returns.Path M 0 c l E)
+  (xp : Cantor.Returns.Path M c c a X) (yp : Cantor.Returns.Path M c c b Y) (ex : X % 3 = 0) (ey : Y % 3 = 1)
+  (ha : 0 < a) (hb : 0 < b) :
+  let F := Cantor.Walk.joined l a b E X Y ha hb;
+  (∀ (t : ℕ → Bool), Cantor.Walk.Admitted M (F t)) ∧
+    ∀ (t u : ℕ → Bool) (n : ℕ),
+      (∀ j < n, t j = u j) →
+        t n ≠ u n →
+          (∀ j < l + Cantor.Walk.len a b t n, F t j = F u j) ∧
+            F t (l + Cantor.Walk.len a b t n) ≠ F u (l + Cantor.Walk.len a b t n)
+Cantor.Walk.padic_fixed_returns {M c l a b E X Y : ℕ} (entry : Cantor.Returns.Path M 0 c l E)
+  (xp : Cantor.Returns.Path M c c a X) (yp : Cantor.Returns.Path M c c b Y) (ex : X % 3 = 0) (ey : Y % 3 = 1)
+  (ha : 0 < a) (hb : 0 < b) :
+  let K := Cantor.Walk.returnSet l a b E X Y ha hb;
+  K ⊆ Cantor.Walk.padicSet M ∧
+    IsCompact K ∧
+      ∃ d,
+        Cantor.Walk.Root a b d ∧
+          dimH K = ↑d ∧ (MeasureTheory.Measure.hausdorffMeasure ↑d) K = (Cantor.Walk.PrefixTree.rho ^ l) ^ ↑d
+CantorPoly.repr_iff (n k : ℕ) (P Q : Polynomial ℤ) :
+  CantorPoly.Representation n k P Q ↔ CantorTwo.Repr P.coeff Q.coeff n k
+CantorPoly.coeff_product (H Q : Polynomial ℤ) : (H * Q).coeff = CantorTwo.mul H.coeff Q.coeff
+CantorPoly.dvd_iff (P Q : Polynomial ℤ) : Q ∣ P ↔ CantorTwo.Universal P.coeff Q.coeff
+CantorPoly.classification {n k : ℕ} (hk : 0 < k) (hn : k < n) :
+  ((∃ P Q, CantorPoly.Representation n k P Q ∧ Q ∣ P) ↔ 2 * k ≤ n) ∧
+    ((∃ P Q, CantorPoly.Representation n k P Q ∧ ¬Q ∣ P) ↔ 2 ≤ k) ∧
+      ∀ (P Q H : Polynomial ℤ),
+        CantorPoly.Representation n k P Q → P = H * Q → H = 1 - Polynomial.X + Polynomial.X ^ k + Polynomial.X ^ n
+CantorPoly.universal289 {P Q : Polynomial ℤ} (hp : CantorPoly.BinaryPoly P) (hq : CantorPoly.BinaryPoly Q)
+  (e : Polynomial.eval 3 P = 289 * Polynomial.eval 3 Q) :
+  P = (1 - Polynomial.X ^ 2 - Polynomial.X ^ 3 + Polynomial.X ^ 4 + Polynomial.X ^ 5) * Q
+Cantor.Delay.reverse_formula {M Q : ℕ} {y : ℝ} (hm : M % 20 = 1) (e : ↑M * (81 / 20) = ↑Q * y) (i : ℕ) :
+  Cantor.Delay.headCarry M Q (81 / 20) y i = M / 20 * (3 ^ i % 20)
+Cantor.Delay.family_reverse_cycle (k i : ℕ) :
+  let M := 621 * 81 ^ k - 20;
+  let Q := 27 * 81 ^ k;
+  let z := M / 20 * (3 ^ i % 20);
+  Cantor.Delay.headCarry M Q (81 / 20) (93 + 3 / 20 - 3 / 81 ^ k) i = z ∧ ¬Cantor.Walk.Path (Cantor.Walk.Carry M) 0 z

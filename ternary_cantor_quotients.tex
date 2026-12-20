@@ -9,9 +9,9 @@
 \definecolor{navy}{HTML}{16374C}
 \definecolor{accent}{HTML}{08625B}
 \usepackage[colorlinks=true,linkcolor=navy,citecolor=accent,urlcolor=accent,
-  pdftitle={Integer quotients of ternary Cantor numbers: linear growth and oscillation in Lagarias's Problem 1.10},
-  pdfkeywords={Cantor integers, ternary expansion, sums of distinct powers of three, Lagarias, natural density, 3-adic Cantor set, carry automata},pdfauthor={Timofei Iuzhakov},
-  pdfsubject={Linear growth, oscillation and polynomial representations}]{hyperref}
+  pdftitle={Integer quotients of ternary Cantor numbers: carry paths in Lagarias's Problems 1.10 and 1.11},
+  pdfkeywords={Cantor integers, ternary expansion, sums of distinct powers of three, Lagarias, natural density, 3-adic Cantor set, carry automata, Lean 4, formal verification},pdfauthor={Timofei Iuzhakov},
+  pdfsubject={Problems 1.10 and 1.11, linear growth, oscillation, positive Hausdorff dimension and formal proofs in Lean 4}]{hyperref}
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\footnotesize\scshape\color{navy}Integer quotients of ternary Cantor numbers}
@@ -20,7 +20,7 @@
 \renewcommand{\headrulewidth}{0.3pt}
 \raggedbottom
 \linespread{1.045}
-\setlength{\emergencystretch}{2em}
+\setlength{\emergencystretch}{3em}
 \setlength{\parindent}{1.2em}
 \setlength{\textfloatsep}{13pt plus 3pt minus 3pt}
 \renewcommand{\topfraction}{.92}
@@ -56,1456 +56,1171 @@
   \vspace{13pt}
   {\LARGE\bfseries\color{navy}Integer quotients of ternary Cantor numbers\par}
   \vspace{5pt}
-  {\large Linear growth and oscillation in Lagarias's Problem 1.10\par}
-  \vspace{12pt}
-  {\small Version 4 \quad $\cdot$ \quad 19 December 2026\par}
+  {\large Carry paths in Lagarias's Problems 1.10 and 1.11\par}
+  \vspace{6pt}
+  {\small Version 5.0.0 \quad $\cdot$ \quad 20 December 2026\par}
+  \vspace{4pt}
+  {\small
+  \href{https://github.com/ppadfoot/lagarias-ternary-quotients/releases/tag/v5.0.0}{\underline{GitHub release}}
+  \quad\href{https://github.com/ppadfoot/lagarias-ternary-quotients/tree/v5.0.0/formalization}{\underline{Lean 4 proofs}}
+  \quad\href{https://doi.org/10.5281/zenodo.25440483}{\underline{Zenodo (DOI 10.5281/zenodo.25440483)}}\par}
 \end{center}
 \thispagestyle{plain}
+
 \begin{abstract}
-Let $\D$ be the set of nonnegative integers whose ternary digits are
-$0$ or $1$. We count positive integers $M\le X$ for which $N,MN\in\D$
-for some $N>0$. We prove that the count lies between $X/8$ and
-$5X/12+O(\log^2(2X))$, giving the order of growth in Problem~1.10
-of Lagarias. Its ratio to $X$ has upper and lower limits differing by
-at least $1/12$. The main step is an exact criterion on every interval
-$[3^k,3^{k+1}/2)$. In this interval the least significant nonzero ternary
-digit of $M$ must be $1$, and this suffices. We prove sufficiency by
-counting reachable words in a multiplication graph with a finite memory.
-In the other admissible interval we exhibit infinitely many exceptions
-prime to $3$, each with a positive-dimensional $3$-adic intersection.
-We also classify the possible
-polynomial representations of $3^n+3^k-2$ for all $n>k\ge1$.
-For $k\ge2$ these are exclusively local when $n<2k$, while both
-local and universal representations occur when $n\ge2k$.
+Let $C(X)$ count positive integers up to $X$ that are quotients of
+two sums of distinct powers of three. Let $M_H(X)$ count those
+positive integers up to $X$ for which the corresponding $3$-adic
+Cantor intersection has positive Hausdorff dimension. We prove
+\[
+ X/8\le C(X)\le 5X/12+O(\log^2(2X)),\qquad M_H(X)=X/2+o(X),
+\]
+and an oscillation of at least $1/12$ for $C(X)/X$.
+Both problems ask where two distinguishable return paths can occur.
+A single inequality on a carry and a word gives strict growth until a
+finite witness appears. Real prefixes traverse the same graph backwards.
+For a family starting at $601$ we obtain a unique normalized real
+solution, no finite witness and a positive-dimensional $3$-adic
+intersection. We also classify polynomial representations for
+$3^n+3^k-2$. The proofs have been formalized in Lean~4. The integer
+bounds need only its standard library.
 \end{abstract}
 
-\section{Which integers are quotients?}\label{sec:intro}
-
-Write $\N=\{1,2,\ldots\}$ and
+\section{What a return means}
+Let $\D_k$ consist of the integers represented by $k$ ternary digits
+from $\bits$, with leading zeros allowed. Thus $\D_0=\{0\}$ and
+$\D=\bigcup_{k\ge0}\D_k$. Put
 \[
-  \D_k=\left\{\sum_{i=0}^{k-1}a_i3^i:a_i\in\bits\right\},
-  \qquad \D=\bigcup_{k\ge0}\D_k,\qquad \D^+=\D\setminus\{0\}.
+ \V=\{M\in\Z_{>0}:\exists N\in\D,\ N>0,\ MN\in\D\},
+ \qquad C(X)=\#(\V\cap[1,X]).
 \]
-Thus $\D_0=\{0\}$. An integer $N\in\D^+$ is a \emph{witness} for $M\in\N$
-if $MN\in\D$. Set
-\[
- \V=\N\cap(\D^+/\D^+),\qquad \MC(X)=\#(\V\cap[1,X])\quad(X\ge1).
-\]
-Each $M$ is counted once, irrespective of how many witnesses it has.
-Lagarias~\cite[Problem~1.10]{Lagarias} asks for upper and lower bounds on
-this function. This is Problem~1 in the arXiv version. We take the
-denominator to be positive, since allowing the pair $(0,0)$ would admit
-every multiplier.
+We call $N$ a witness. We count each $M$ once. A common factor of
+two cancels if the digits allowed in both integers are $0,2$.
+We use positive denominators in Lagarias's Problem 1.10
+\cite{Lagarias}, which asks for upper and lower bounds on $C(X)$.
 
-\begin{theorem}[Linear growth and oscillation]\label{thm:count}
-For every real $X\ge1$,
-\begin{equation}\label{eq:bounds}
-       \frac X8\le\MC(X)\le \frac{5X}{12}+O\bigl(\log^2(2X)\bigr).
-\end{equation}
-Writing $f(X)=\MC(X)/X$, we have
-\begin{equation}\label{eq:osc}
- \limsup_{X\to\infty}f(X)-\liminf_{X\to\infty}f(X)\ge\frac1{12}.
-\end{equation}
-In particular $\V$ has positive lower density and no natural density.
+\begin{theorem}[Counting on every scale]\label{main}
+For integers $3^k\le n<3^{k+1}$,
+\[
+ \frac{n+6+2k(k+2)}8\le C(n)\le\frac{5n+3(k+1)^2+4}{12}.
+\]
+On every integer tail there are $a,b$ with
+$C(a)/a-C(b)/b\ge1/12$.
+Hence for real $X\ge1$,
+\[
+ \frac X8\le C(X)\le\frac{5X}{12}+O(\log^2(2X)),\qquad
+ \limsup_{X\to\infty}\frac{C(X)}X-\liminf_{X\to\infty}\frac{C(X)}X
+ \ge\frac1{12}.
+\]
 \end{theorem}
 
-\subsection{Two possible intervals at each scale}
+For $M>0$ denote its lowest nonzero ternary digit by $\low(M)$.
+Thus $\low(M)=1$ exactly when $M=3^s(3a+1)$ for integers $s,a\ge0$.
+The result rests on a local classification.
 
-For $M\in\N$ let $\low(M)$ denote its least significant nonzero ternary digit,
-the residue of $M/3^{v_3(M)}$ in $\{1,2\}$.
-If $M=Z/N$ with $Z,N\in\D^+$, removing powers of $3$ from $Z$ and $N$
-shows that $\low(M)=1$. Moreover, a member of $\D^+$ with leading digit
-in position $d$ lies in $[3^d,3^{d+1}/2)$. Taking the ratio gives
-\begin{equation}\label{eq:range}
-              \tfrac23\,3^e<M<\tfrac32\,3^e,
-\end{equation}
-where $e$ is the difference of the two leading positions.
-Consequently the interval $[3^k,3^{k+1})$ contains two candidate ranges
-separated by a gap. For $Q=3^k$ the precise situation is as follows.
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Range of $M$ & Membership in $\V$\\
-\midrule
-$Q\le M<3Q/2$ & Exactly when $\low(M)=1$ (Theorem~\ref{thm:band})\\
-$3Q/2\le M\le 2Q$ & Impossible by \eqref{eq:range}\\
-$2Q<M<3Q$ & The condition $\low(M)=1$ can fail to suffice\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{theorem}[First interval]\label{thm:band}
-Let $k\ge0$ be an integer and $M\in\N$ satisfy $3^k\le M<3^{k+1}/2$. Then
-\[
-                        M\in\V\quad\Longleftrightarrow\quad\low(M)=1.
-\]
-If $k\ge1$ and $M\in\V$ in this interval, one may take
-$N\equiv1\pmod3$ with $N<3^{2^k-1}$.
+\begin{theorem}[The first interval]\label{band}
+Let $Q=3^k$ and $Q\le M<3Q/2$. Then $M\in\V$ if and only if
+$\low(M)=1$. For $k>0$ a witness can be taken congruent to $1$
+modulo $3$ and less than $3^{2^k-1}$. No $M\in[3Q/2,2Q]$ belongs
+to $\V$.
 \end{theorem}
 
-For example, $34=(1021)_3$ admits the witness $31=(1011)_3$,
-since $34\cdot31=1054=(1110001)_3$. In the second interval,
-$601$ has the required last digit but no witness. We return to $601$ in
-Section~\ref{sec:exceptions} and to $34$ in Section~\ref{numerator:section}.
+The lowest digit condition is necessary for every $M$ by removing
+powers of three from both rows of $MN=Z$. A nonzero digit integer
+with highest position $j$ lies in $[3^j,3^{j+1}/2)$. Consequently
+a quotient lies strictly between $(2/3)3^e$ and $(3/2)3^e$ for
+some integer $e$. This proves the gap assertion. The second allowed
+interval $(2Q,3Q)$ contains exceptions to the digit test.
 
-Theorem~\ref{thm:band} is proved in Section~\ref{sec:balance}. The ordinary
-carry graph decides membership for one multiplier. We attach a word of
-length $k$ to each carry and compare two partitions of the reachable
-words. Equality of two successive projections forces equality in
-every local counting inequality. Tracing these equalities back through
-the words $1,3,\ldots,3^{k-1}$ proves that a witness must already have
-appeared. Section~\ref{sec:count} then gives Theorem~\ref{thm:count}.
+\subsection{The common identity}
+For a word $w$ of length $r$, let $[w]$ be its ternary value, with
+the low digit read first. A path from carry $c$ to carry $d$ with
+input $w$ and output $z$ is certified by
+\begin{equation}\label{join}
+             M[w]+c=[z]+3^r d,\qquad |w|=|z|=r.
+\end{equation}
+Indeed, stripping one digit gives $c+Ma=b+3c'$ with $a,b\in\bits$.
+Reduction modulo three forces $b$, and division gives the next
+nonnegative carry. Conversely concatenation of two such identities
+at a common carry gives the identity for the joined words. This also
+proves the path criterion for any length by induction. A finite
+witness is precisely a nontrivial return to zero, after padding.
+Two returns with different first input digits at \emph{any} reachable
+carry produce a set of positive dimension. Their location separates
+Problems 1.10 and 1.11. We prove the precise converse below.
 
-\subsection{The second interval and finite representations}
-
-Following Bai, Meleshko, Riasat and Shallit~\cite[\S1.4]{BMRS}, put
+The two reading directions share a useful bound. In $MA=QB$
+write $A=v+\alpha$, $B=w+\beta$, cutting digit expansions at the
+same place after rescaling, with $0\le\alpha,\beta\le1/2$. Then
 \[
- \Obloc=\{M\in\N:\low(M)=2\},\qquad
- \Obreal=\N\cap\bigcup_{j\ge0}[\tfrac32\,3^j,2\cdot3^j],
- \qquad
- \F=\N\setminus(\V\cup\Obloc\cup\Obreal).
+           -Q\le 2(Qw-Mv)=2(M\alpha-Q\beta)\le M.
 \]
-Their Cantor integers with digits $0$ and $2$ are twice our digit
-integers, so the positive quotient sets agree. Theorem~\ref{thm:band}
-places every \emph{sporadic exception} $M\in\F$ in a second interval.
-Bai et al.\ report examples found by Haque and Shallit and propose the
-family below, also recorded in~\cite{OEIS}. Multiplication by $3$ preserves membership in $\F$.
-The substantive point is to find infinitely many distinct exceptions
-after all powers of $3$ have been removed.
+Reading from the high end, we use it to eliminate prefixes. From
+the low end we impose exactly the same bound on a pair $(d,c)$
+playing the roles of $(v,w)$. Here $d$ is free to serve as a label.
+The essential step is to cut away some of these pairs while
+preserving the number of possible labels.
 
-\begin{theorem}[Primitive exceptions]\label{thm:family}
-For every integer $k\ge0$,
+The counting theorem, already established in \cite{Vfour} in its
+asymptotic form, needs only Sections~1--3. The two directions of
+reading \eqref{join} give the first-interval construction and the
+obstruction for $601$. The polynomial version keeps the same carry
+equation before evaluation at three. The comparison with positive
+dimension is proved here independently of the quantitative estimate
+in \cite{Density}.
+
+\section{One extra word at every step}
+First assume $k>0$, $Q<M<3Q/2$, $M\equiv1\pmod3$, and set $h=Q/3$.
+Attach a label $d\in\D_k$ to a carry $c$. Keep only pairs satisfying
+\begin{equation}\label{cut}
+      d>0,\qquad -Q\le 2Qc-2Md\le M,\qquad
+      s=3d-2c\ge0 .
+\end{equation}
+The first digit $a=b=1$ gives the kept pair
+$(h,(M-1)/3)$. The slope $3/2$ in $c\le3d/2$ is the smallest uniform slope
+through the origin that can retain all these initial pairs.
+Indeed, taking $M=(3Q-1)/2$ gives $c/d=3/2-3/(2Q)$.
+The label $d=1$ forces $c=1$ by \eqref{cut}
+and integrality. Thus any path with nonzero input to this label
+is already a witness, since appending the digit $1$ to the output
+completes the product.
+
+Call a label marked at time $i$ if some kept pair above it has a
+certificate
 \[
-                     M_k=621\cdot3^{4k}-20\in\F .
+      MN=Z+3^r c,\qquad N,Z\in\D_r,\quad N\equiv1\pmod3,
+      \qquad 1\le r\le i .
 \]
-In particular $\F$ contains infinitely many integers prime to $3$.
-\end{theorem}
+This deliberately requires no history for the label. A certificate
+extends by appending one digit to each row. Write $d=3x+\delta$,
+$\delta\in\bits$. The update and its two consequences are
+\begin{align}
+  d'&=x+ah,\qquad 3c'=c+Ma-b,\label{upd}\\
+  3(2Qc'-2Md')&=(2Qc-2Md)+2M\delta-2Qb,\notag\\
+  3s'&=s-3\delta+(3Q-2M)a+2b.\label{sexp}
+\end{align}
+The middle line preserves the two-sided bound. If $x>0$ then
+$d'\ne0$. All that can fail is the last inequality in \eqref{cut}.
 
-Section~\ref{sec:exceptions} gives an explicit certificate for this
-family. The example $k=4$ was checked separately by
-Jandhyala~\cite[Proposition~6.1]{Jandhyala}. A later Lean proof of
-nonrepresentation is recorded in~\cite{LTS}. Our proof uses a
-predecessor calculation given in full below.
-The obstruction concerns \emph{finite} witnesses. Indeed, set
-\[
- \Sigma=\left\{\sum_{j\ge0}a_j3^j:a_j\in\bits\right\}\subset\Z_3,
- \qquad C(1,M)=\{x\in\Sigma:Mx\in\Sigma\}.
-\]
-Section~\ref{familypos:section} constructs a positive-dimensional subset
-of $C(1,M_k)$ for every $k$. The distinction is between a path
-returning to carry zero and two paths returning to another reachable
-carry. For general background on these intersections see
-Abram and Lagarias~\cite{AL} and Abram, Bolshakov and Lagarias~\cite{ABL}.
-
-For $M\in\V$ we can also ask whether a quotient at $3$ lifts to an
-identity of digit polynomials. Using the terminology of Anders, Dawsey,
-Reznick and Sisneros-Thiry~\cite{ADRS}, Section~\ref{numerator:section}
-classifies representations of $3^n+3^k-2$ for all $n>k\ge1$.
-Theorem~\ref{thm:band} guarantees existence throughout the region
-$k<n<2k$. Section~\ref{sec:289} proves that every representation of
-$289$ is universal. All these multipliers lie in first intervals.
-
-\paragraph{Relation to earlier versions.}
-The preceding version~\cite{Vthree} gave the lower bound
-$\MC(X)\gg X^{0.691726633148796\ldots}$. Theorems~\ref{thm:count}
-and~\ref{thm:band} replace the earlier counting argument.
-The exceptional family, its dimension estimate, the result for $289$
-and the explicit local witnesses are retained here with proofs.
-The two-parameter classification (Theorem~\ref{thm:types}) is also
-part of the present revision.
-
-\section{Balance in the multiplication graph}\label{sec:balance}
-
-It suffices first to treat $Q=3^k$ with $k\ge1$ and
-\begin{equation}\label{eq:t}
-          Q<M<3Q/2,\qquad M\equiv1\pmod3,\qquad t=M/Q.
-\end{equation}
-We will use two coordinates for a partial multiplication. The carry
-records what remains to be output. The other coordinate records the
-last $k$ digits of the input, with the oldest in the units position.
-
-\subsection{The carry and the input word}\label{sub:graph}
-Read ternary digits from least to most significant. A state $(d,c)$
-starts at $(0,0)$ and changes, on input $a$ and output $b$ in $\bits$, by
-\begin{equation}\label{eq:edge}
- d'=\lfloor d/3\rfloor+aQ/3,\qquad
- 3c'=c+Ma-b,\qquad b\equiv c+Ma\pmod3 .
-\end{equation}
-The second coordinate is the usual multiplication graph, as in
-\cite{BMRS,ADRS}. We use the word $d\in\D_k$ even when some of its
-digits are still padding zeros. The possible edges in the carry
-coordinate are
-\begin{equation}\label{numerator:eq:all-edges}
-\begin{array}{c|l}
- c\bmod3 & (a,b,c')\\\hline
- 0 &(0,0,c/3),\quad (1,1,(c+M-1)/3),\\
- 1 &(0,1,(c-1)/3),\\
- 2 &(1,0,(c+M)/3).
-\end{array}
-\end{equation}
-After $r$ steps, telescoping yields
-\begin{equation}\label{eq:tel}
- M\sum_{j=0}^{r-1}a_j3^j=\sum_{j=0}^{r-1}b_j3^j+3^r c_r .
-\end{equation}
-In particular, at any state with $c_r\in\D$ the input so far gives
-a witness, provided it has a nonzero digit. We can stop immediately,
-since the digits of $c_r$ occupy only the unused positions of the
-output. Conversely any finite witness yields a path returning to zero
-carry after zero padding. Its prefix differences in \eqref{eq:tel}
-are divisible by $3^r$, as is seen by reducing the full equality
-modulo $3^r$.
-
-\begin{lemma}[Carry interval]\label{lem:interval}
-Every reachable state satisfies
-\begin{equation}\label{eq:window}
-                 td-\tfrac12\le c\le t(d+\tfrac12).
-\end{equation}
+\begin{lemma}[Two choices suffice]\label{twocells}
+Fix $x\in\D_{k-1}$, $x>0$. The number of marked labels in
+$\{3x,3x+1\}$ at time $i$ is at most the number in $\{x,x+h\}$
+at time $i+1$.
 \end{lemma}
 \begin{proof}
-The assertion holds at the origin. Write $\delta=d\bmod3\in\bits$.
-By \eqref{eq:edge},
+Before testing $s'$, the possible digits $a$ for residues
+$c=0,1,2$ modulo three are respectively $\{0,1\},\{0\},\{1\}$.
+If $s'<0$, the right side of \eqref{sexp} is a negative multiple of
+three at least $-3$. Hence $s=0$, $\delta=1$, $a=b=0$. In particular
+$c\equiv0\pmod3$ and input $1$ still works. This handles a lone mark.
+
+For two marks choose one certificate over each label, with carries
+$c_0,c_1$. Subtraction gives
 \[
- c'-td'=(c-td+t\delta-b)/3.
+       0<M-Q\le 2Q(c_1-c_0)\le 3M+Q<6Q.
 \]
-If $c-td\in[-1/2,t/2]$, the right side is between
-$(-1/2-1)/3=-1/2$ and $(t/2+t)/3=t/2$.
-\end{proof}
-In particular $c$ is nonnegative, and the only carry over $d=0$ is
-zero. Since $d\le(Q-1)/2$, all reachable carries satisfy $c\le M/2<Q$.
-
-\subsection{Two partitions of the reachable words}
-We require the first edge to have $a=b=1$. It leads to
-\[
-                        v_*=(Q/3,(M-1)/3).
-\]
-For $i\ge1$ let $R_i$ be the set of states reached in \emph{between
-one and $i$ steps}, including the prescribed first edge. Let $P_i$
-be its projection onto the word coordinate. Both sequences of sets
-are increasing under inclusion. Every edge leaving $R_i$ ends in
-$R_{i+1}$.
-
-\begin{lemma}[Balance]\label{lem:balance}
-For $x\in\D_{k-1}$ we have
-\begin{equation}\label{eq:balance}
- \#\bigl(P_i\cap\{3x,3x+1\}\bigr)
- \ \le\
- \#\bigl(P_{i+1}\cap\{x,x+Q/3\}\bigr).
-\end{equation}
-If $P_i=P_{i+1}$, equality holds for every $x$.
-\end{lemma}
-\begin{proof}
-Deleting the low digit of either word on the left gives $x$.
-The new input digit chooses between the two words on the right.
-One input word always has an allowed successor by
-\eqref{numerator:eq:all-edges}. If both input words are present, choose
-one state over each, say $(3x,c_0),(3x+1,c_1)\in R_i$. By
-\eqref{eq:window},
-\begin{equation}\label{eq:carrydiff}
-             0<\frac{t-1}{2}\le c_1-c_0\le\frac{3t+1}{2}<3 .
-\end{equation}
-Their residues modulo $3$ are different. By the edge table the two
-states together allow both input digits. This proves \eqref{eq:balance}.
-
-As $x$ varies, the pairs on the left partition $\D_k$ by deleting
-the low digit, while those on the right partition it by deleting the
-high digit. The sum of the differences between right and left is
-$|P_{i+1}|-|P_i|$. If this is zero, every difference vanishes.
+Thus $c_1-c_0$ is $1$ or $2$, and the two residues permit both
+digits between them. The only possible loss is the one just
+identified at $3x+1$. Then $2c_1=3(3x+1)$ and $2c_0\le9x$ force
+$c_1-c_0=2$. As $c_1\equiv0$, the lower carry is $1$ modulo three.
+It supplies input $0$ and the upper one supplies $1$.
 \end{proof}
 
-The lemma uses equality at a single step. For example, at $M=37$
-and $k=3$, continuing all paths even after a witness is found gives
+\begin{proof}[Proof of Theorem~\ref{band}]
+The pairs on the left of the lemma partition $\D_k$ when $x=0$
+is included. So do those on the right, by removing the high digit.
+If $1$ is unmarked, the left pair for $x=0$ has no marks. The
+right pair has the first-step label $h$ at time $i+1$. Thus the
+number of marks increases strictly at every step before success.
+Starting at zero marks, failure through time $2^k-1$ would give
+at least $2^k$ marks at time $2^k$, although $0$ is never marked.
+We obtain $r\le 2^k-1$ and $N<3^r$.
+
+Removing a factor of three from $M$ merely shifts the output and
+reduces $k$ by one. Repeat until $M$ is a unit. The equality case
+$M=Q$ has witness $1$, which also settles $k=0$ where no length
+bound was asserted. The earlier digit and gap tests finish the proof.
+\end{proof}
+
+For instance $34\cdot31=1054=(1110001)_3$. With $h=9$ a longer
+certificate records why the test using label $1$ still works. The
+first four input digits already give a witness at carry $13=(111)_3$.
+Two further zeros bring the label and carry to $1$.
 \[
 \begin{array}{c|rrrrrr}
- i & 1&2&3&4&5&6\\\hline
- |P_i| &1&3&5&7&7&8\\
- |R_i| &1&3&5&7&8&9
+ \text{input digit}&1&1&0&1&0&0\\
+ d&9&12&4&10&3&1\\
+ c&11&15&5&13&4&1\\
+ 3d-2c&5&6&2&4&1&1
 \end{array}
 \]
-as one checks from \eqref{eq:edge}. The projection can grow again
-after one step of equality.
 
-\subsection{Forcing a witness}
-
-\begin{proposition}\label{prop:stop}
-Under \eqref{eq:t}, the set $R_L$ with $L=2^k-1$ contains a state
-whose carry belongs to $\D$.
-\end{proposition}
-\begin{proof}
-Suppose that no such state occurs. Then $0\notin P_{L+1}$.
-Indeed the first edge has nonzero word coordinate, and any later
-edge into word $0$ has $d\in\{0,1\}$ and $a=0$. The preceding carry
-then satisfies $0\le c\le 3t/2<3$ and $c\bmod3=b\in\bits$. Thus it
-already belongs to $\D$ at a step at most $L$.
-
-Now $|P_1|=1$ and $|P_{L+1}|\le|\D_k|-1=L$. Choose $1\le i\le L$
-with $P_i=P_{i+1}$ and write $R=R_i$, $P=P_i$. Every successor of
-a state in $R$ has word in $P$. The successor state itself need
-only lie in $R_{i+1}$.
-
-For $x=0$ the right pair of \eqref{eq:balance} contains $Q/3\in P$
-and $0\notin P$. Balance forces $1\in P$. Over $1$ the only possible
-carries are $1,2$ by \eqref{eq:window}. The first is excluded by our
-assumption. We claim that over each $x=3^j$, $0\le j\le k-1$, there
-is a unique state in $R$, with carry
-\begin{equation}\label{eq:forced}
-                             c_x=(3x+1)/2 .
+\section{Counting and oscillation}
+Let $u(n)$ count the digits $1$ in the ternary expansion of $n$.
+Write $A(n)=\#\{1\le j\le n:\low(j)=1\}$ and
+$D_k=(3^k-1)/2$. When incrementing $n-1$, its terminal twos
+turn into zeros. The first changed digit above them becomes
+either $1$ or $2$. Thus
+\begin{equation}\label{ones}
+ u(n)-u(n-1)=2\bbone_{\low(n)=1}-1,\qquad 2A(n)=n+u(n).
 \end{equation}
-We just proved the base case.
+The second identity follows by summation, including the convention
+$u(0)=A(0)=C(0)=0$.
 
-Suppose $j<k-1$. The state $(x,c_x)$ differs from $v_*$, so an
-earlier state on a path reaching it belongs to $R$ and is its
-immediate predecessor. Since $x<Q/3$, the edge uses $a=0$. Its
-predecessor is $(3x+\delta,3c_x+b)$ for $\delta,b\in\bits$. The
-upper bound in \eqref{eq:window} gives
-\[
- \frac92x+\frac32+b=3c_x+b
- \le t(3x+\delta+\tfrac12)
- <\frac92x+\frac32\delta+\frac34 .
-\]
-This forces $\delta=1$ and $b=0$. The carry $3c_x$ is divisible by
-$3$. Both outgoing digits are therefore available, and both words
-$x,x+Q/3$ belong to $P$. Balance now puts $3x$ in $P$ as well.
-
-Comparing any carry over $3x$ with the known carry $3c_x$ over
-$3x+1$ in \eqref{eq:carrydiff} leaves just $3c_x-1$ and $3c_x-2$.
-The latter equals $(3^{j+2}-1)/2$, a string of ones in base $3$,
-so is excluded in $R$. The former is $(9x+1)/2$, proving the claim
-at $3x$. At $x=Q/3$, \eqref{eq:forced} prescribes $(Q+1)/2$.
-But $v_*\in R$ has carry $(M-1)/3<Q/2$ there. This contradiction
-also covers $k=1$, when the base case is the last step.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:band}]
-Under \eqref{eq:t}, the preceding proposition and \eqref{eq:tel}
-give a witness using at most $L$ input digits, starting with the
-units digit $1$. For general $M$ in the first interval the necessary
-condition was proved in Section~\ref{sec:intro}. Write $M=3^s m$,
-$3\nmid m$. Multiplying by $3^s$ appends zeros, so $M$ and $m$
-have exactly the same witnesses. If $m=1$, take $N=1$. Otherwise
-$3^{k-s}<m<3^{k-s+1}/2$, where $k-s\ge1$. Apply the result just
-proved to $m$ when $\low(M)=1$, using $2^{k-s}-1\le2^k-1$.
-\end{proof}
-
-\section{Counting across scales}\label{sec:count}
-For $n\ge0$ an integer, write $u(n)$ for the number of digits $1$ in
-its ternary expansion, and let
-\[
-           A(n)=\#\{1\le r\le n:\low(r)=1\}.
-\]
-We have the exact formula
-\begin{equation}\label{eq:A}
-                         A(n)=\frac{n+u(n)}2 .
+\subsection{The gain and the gap}
+Put $Q=3^k$. For $1\le j<Q$ the low digit of $Q+j$ is that of $j$.
+By Theorem~\ref{band}, for $0\le R\le D_k$,
+\begin{equation}\label{prefix}
+ C(Q+R)-C(Q-1)=1+\frac{R+u(R)}{2}.
 \end{equation}
-Indeed, for $n=3m+r$ with $0\le r\le2$, multiples of $3$ contribute
-$A(m)$, and numbers congruent to $1$ contribute
-$m+\bbone_{\{r>0\}}$. The right side of \eqref{eq:A} satisfies the
-same recurrence, since $u(3m+r)=u(m)+\bbone_{\{r=1\}}$.
-Both sides vanish at zero.
-
-\subsection{The count in a first interval}
-\begin{proposition}\label{prop:prefix}
-For $Q=3^k$ and $0\le R\le(Q-1)/2$ integral,
-\begin{equation}\label{eq:prefix}
-       \MC(Q+R)-\MC(Q-1)=1+\frac{R+u(R)}{2},
+In particular the first interval contributes $(Q+2k+3)/4$, since
+$u(D_k)=k$. The next gap gives $C(2Q)=C(D_{k+1})$. Subtracting
+the contribution of $Q$ itself yields the exact identity
+\begin{equation}\label{gain}
+          4C(2Q)-4C(Q)=Q+2k-1 .
 \end{equation}
-where $\MC(0)=0$. In particular $[Q,3Q/2)$ contains exactly
-$(Q+2k+3)/4$ members of $\V$.
-\end{proposition}
-\begin{proof}
-The left endpoint is a quotient. For $1\le r<Q$, the lowest
-nonzero digit of $Q+r$ is that of $r$. Thus Theorem~\ref{thm:band}
-gives $1+A(R)$. The final value $R=(Q-1)/2$ has $k$ digits $1$.
-\end{proof}
+For $f(X)=C(X)/X$ this is equivalently
+\[
+ f(3Q/2)-\frac{f(Q)+2f(2Q)}3=\frac{Q+2k-1}{12Q}.
+\]
+For $k\ge1$ the right side is at least $1/12$. The same lower
+bound holds if $3Q/2$ on the left is replaced by $D_{k+1}$, since
+the count stays fixed and the denominator decreases. Taking
+$a=D_{k+1}$ and $b$ the better of $Q,2Q$ for minimizing $f$
+proves separation on every integer tail. The unknown count in the
+second interval never enters this argument.
 
-For the lower bound in \eqref{eq:bounds}, write $X=sQ$ with
-$Q=3^k$ and $1\le s<3$. The full first intervals at scales below $Q$
-contribute
+\subsection{Bounds with no asymptotic error}
+For $Q\le n<3Q$ the earlier first intervals contribute at least
 \[
-       \sum_{j=0}^{k-1}\frac{3^j+2j+3}{4}
-          =\frac{Q-1}{8}+\frac{k(k+2)}4 .
+      C(Q-1)\ \ge\ \sum_{j<k}\frac{3^j+2j+3}4
+                =\frac{Q-1+2k(k+2)}8 .
 \]
-The first interval at scale $Q$ contributes at least
-$\tfrac Q2\min(s-1,1/2)$ by \eqref{eq:prefix}, taking
-$R=\lfloor X-Q\rfloor$ if $s<3/2$. Consequently
-\[
- \MC(X)\ge\frac{Q-1}{8}+\frac{k(k+2)}4
-           +\frac Q2\min(s-1,1/2)
-          \ge\frac X8+\frac{k(k+2)}4-\frac18.
-\]
-This suffices for $k\ge1$. For $1\le X<3$ use $1\in\V$.
+When $n\le D_{k+1}$ add at least $1+(n-Q)/2$ by \eqref{prefix}.
+Otherwise add the whole first interval and use $n\le 3Q-1$.
+Both bounds give $8C(n)\ge n+6+2k(k+2)$.
 
-\subsection{An exact count before the sporadic exceptions}
-Write $S(X)=\#(\F\cap[1,X])$. To count the integers passing both
-elementary tests, use a scale beginning at the \emph{end} of a gap.
-For each $X\ge2$ choose $k\ge0$ so that
-\[
- Q=3^k,\qquad 2\le t=X/Q<6,\qquad
- n=\min\{\lfloor X\rfloor,(9Q-1)/2\}.
-\]
-\begin{proposition}\label{prop:env}
-With this choice of $Q,t,n$,
-\begin{align}
- \MC(X)+S(X)&=A(n)-\frac{3Q-1}{8}+\frac{(k+1)^2}{4}
-                       \label{eq:both}\\
-            &=X\,G(t)+O\bigl(\log^2(2X)\bigr),\nonumber\\[-2pt]
- G(t)&=\begin{cases}
-           \frac12-\frac{3}{8t},&2\le t\le9/2,\\[2pt]
-           \frac{15}{8t},&9/2\le t<6.
-        \end{cases}\label{eq:env}
-\end{align}
-\end{proposition}
-\begin{proof}
-In the gap $[3q/2,2q]$ for $q=3^j$, exactly
-\[
-       A(2q)-A((3q-1)/2)=\frac{q-2j-1}{4}
-\]
-integers pass the lowest-digit test. This follows from \eqref{eq:A}
-because $2q$ has no digit $1$ and $(3q-1)/2$ has $j+1$ ones.
-Subtracting the gaps $0\le j\le k$ removes
-$(3Q-1)/8-(k+1)^2/4$ candidates. Truncating at $n$ discards any
-part of the next gap. What remains is exactly $\V\cup\F$ up to $X$.
-For the second assertion use $u(n)=O(\log(2X))$ in \eqref{eq:A}.
-\end{proof}
-The maximum of $G$ is $5/12$, attained at $9/2$. In particular
-$S(X)\ge0$ gives the upper bound in \eqref{eq:bounds}.
-The value $G(2)=5/16$ also bounds the limiting upper ratio along
-$X=2\cdot3^k$. Determining the contribution of the second intervals
-requires information about $S(X)$ beyond these elementary tests.
-
-\subsection{Oscillation at three points}
-For $Q=3^k$ there are no quotients in $[3Q/2,2Q]$. Hence
-$\MC(3Q/2)=\MC(2Q)$. Proposition~\ref{prop:prefix} now gives the
-exact identity
-\begin{equation}\label{eq:three}
- \begin{aligned}
- f(3Q/2)-\frac{f(Q)+2f(2Q)}{3}
-   &=\frac{\MC(3Q/2)-\MC(Q)}{3Q}\\
-   &=\frac{Q+2k-1}{12Q}.
- \end{aligned}
+Call an integer a candidate if it passes the low-digit test and
+misses every gap $[3q/2,2q]$ for $q$ a nonnegative power of three.
+Let $\F$ be the set of candidates outside $\V$ and $S(n)$ its
+count up to $n$. By \eqref{ones} the gap at $q=3^j$ contains
+$(q-2j-1)/4$ integers passing the digit test. Summing this from
+$j=0$ to $k$ gives $(3Q-1-2(k+1)^2)/8$. Until the next gap ends,
+one therefore has the exact envelope
+\begin{equation}\label{env}
+ 8(C(n)+S(n))=4(m+u(m))-3Q+1+2(k+1)^2,\quad
+ m=\min(n,D_{k+2}),\quad 2Q\le n\le6Q .
 \end{equation}
-For $k\ge1$ this is at least $1/12$. The weighted average is
-at least $\min\{f(Q),f(2Q)\}$. Letting $k$ tend to infinity proves
-\eqref{eq:osc} and completes the proof of Theorem~\ref{thm:count}.
-In particular the oscillation is forced by the first interval and
-the gap alone, irrespective of how the second interval is filled.
-
-\subsection{Comparison with positive dimension}\label{sec:comparison}
-Let $\mathcal H=\{M\in\N:\dim_H C(1,M)>0\}$ and write
-$\MH(X)=\#(\mathcal H\cap[1,X])$, as in
-\cite[Problem~1.11]{Lagarias}. A witness $N$ puts $M$ in $\mathcal H$.
-Indeed, for $r$ at least the ternary lengths of $N$ and $MN$, the set
-\[
-             \left\{N\sum_{j\ge0}e_j3^{rj}:e_j\in\bits\right\}
-\]
-is contained in $C(1,M)$ by disjointness of the digit blocks in both
-rows. Its dimension is $(\log_3 2)/r$ by the two equal-ratio
-similarities, since multiplication by $N$ is itself a similarity
-in $\Z_3$. This is the finite-witness construction of
-Lagarias~\cite[Theorem~1.9]{Lagarias}.
-
-For this comparison only, use the asymptotic
-$\MH(X)=X/2+o(X)$ from \cite[Theorem~14.8]{Density}.
-The envelope \eqref{eq:env} gives
-\[
- \liminf_{X\to\infty}\frac{\MH(X)-\MC(X)}X\ge\frac1{12},
- \qquad
- \liminf_{k\to\infty}\frac{\MH(2\cdot3^k)-\MC(2\cdot3^k)}{2\cdot3^k}
-           \ge\frac3{16}.
-\]
-Moreover, among multipliers with positive dimension the proportion
-admitting a finite witness has oscillation at least $1/6$, since
-$\MC(X)/\MH(X)=2f(X)+o(1)$.
-The estimates in Theorem~\ref{thm:count} are independent of this
-asymptotic.
-
-\section{A certificate for the second interval}\label{sec:exceptions}
-A first interval admits a uniform construction of a path back to zero.
-For the proposed exceptions in the second interval we reason
-backwards. We keep the multiplier's long delay in a digit register so
-that the remaining carry takes just $22$ possible values, independently
-of the delay. The set of states that we need to exclude grows only
-linearly with the delay.
-
-\subsection{The delayed digit equation}
-Fix $k\ge0$ and put
-\[
-             m=4k+3,\qquad M=23\cdot3^m-20.
-\]
-Suppose, for a contradiction, that $Ma=b$ with $a,b\in\D^+$.
-Write their finite ternary expansions as
-$a=\sum_{j\ge0}a_j3^j$ and $b=\sum_{j\ge0}b_j3^j$, extending both
-digit sequences by zeros. For negative indices set $a_j=0$.
-The identity $b+20a=23\cdot3^m a$ gives the delayed digits
-$x_j=a_{j-m}$ and the recurrence
-\begin{equation}\label{family:eq:forward-carry}
- d_0=0,\qquad
- d_{j+1}=\frac{d_j+20a_j+b_j-23x_j}{3}.
-\end{equation}
-
-\begin{lemma}\label{family:lem:carry}
-Every $d_j$ in \eqref{family:eq:forward-carry} is an integer in
-$\I=\{-11,-10,\ldots,10\}$, and $d_j=0$ for all sufficiently
-large $j$.
-\end{lemma}
-\begin{proof}
-Set $f_h=20a_h+b_h-23a_{h-m}$. The finite identity
-$\sum_{h\ge0}f_h3^h=0$ implies
-\[
-       d_j=3^{-j}\sum_{h<j}f_h3^h\in\Z,
-\]
-since the omitted terms are divisible by $3^j$. This formula gives
-\eqref{family:eq:forward-carry} and is zero once the partial sum includes
-every nonzero term. If $d_j\in\I$, its next numerator lies between
-$-34$ and $31$. Since the numerator is divisible by $3$, it lies
-between $-33$ and $30$, so $d_{j+1}\in\I$. Induction starts at $0$.
-\end{proof}
-
-Encode the last $m$ input digits by the \emph{binary} register
-\[
-        A_j=\sum_{i=0}^{m-1}a_{j-m+i}2^i.
-\]
-The oldest digit is in bit $0$, so
-\begin{equation}\label{family:eq:register}
- x_j=A_j\bmod2,\qquad
- A_{j+1}=\lfloor A_j/2\rfloor+a_j2^{m-1}.
-\end{equation}
-The register labels a queue in base $2$, even though the underlying
-digits are ternary.
-The state space is
-\[
-             \{0,\ldots,2^m-1\}\times\I.
-\]
-The initial state is $(0,0)$. A finite witness gives a finite path
-back to $(0,0)$ containing an input digit $1$.
-
-\begin{lemma}\label{family:lem:predecessor}
-Any positive witness gives a path from $(0,0)$ to $(0,-1)$.
-Consequently, no positive witness exists if there is a set of states
-containing $(0,-1)$, closed under all predecessors, and omitting
-$(0,0)$.
-\end{lemma}
-\begin{proof}
-Because $M\equiv1\pmod3$, the same power of $3$ divides $a$ and $b$.
-Dividing it out preserves their allowed digits, so we may assume
-$a_0=b_0=1$. The first state after $(0,0)$ is then
-$(2^{m-1},7)$, which is different from $(0,0)$.
-
-Consider the first subsequent return to $(0,0)$. A transition into
-this state has $a_j=0$ and $A_j=x_j\in\bits$ by
-\eqref{family:eq:register}. Equation~\eqref{family:eq:forward-carry} gives
-$d_j=23x_j-b_j$. If $x_j=1$, this value is $22$ or $23$, outside
-$\I$. If $x_j=0$, the predecessor is $(0,0)$ or $(0,-1)$.
-The first possibility is excluded at the first return. Thus the
-path passes through $(0,-1)$. A predecessor-closed set containing
-that state must contain every earlier state on the path, including
-$(0,0)$, giving the asserted contradiction.
-\end{proof}
-
-For use in an explicit certificate, all predecessors can be written
-without a search. For a current state $(A,d)$ put
-$\alpha=\lfloor A/2^{m-1}\rfloor\in\bits$. For each $x,\beta\in\bits$
-the potential predecessor is
-\begin{equation}\label{family:eq:inverse}
- A^-=2A-\alpha2^m+x,\qquad
- d^-=3d-20\alpha-\beta+23x.
-\end{equation}
-It is a valid predecessor exactly when $d^-\in\I$.
-Here $\alpha$ is the input digit of the forward transition and
-$\beta$ is its output digit. Formula~\eqref{family:eq:inverse} enumerates
-all choices and gives $0\le A^-<2^m$.
-
-\subsection{The predecessor certificate for all \texorpdfstring{$k\ge1$}{k>=1}}
-Assume now $k\ge1$. Define
-\begin{equation}\label{family:eq:T}
- T_j=\frac{16^j-1}{5}\quad(j\ge1),\qquad
- V=\frac{3T_{k+1}-1}{2}.
-\end{equation}
-The numbers $T_j$ are integers satisfying $T_{j+1}=16T_j+3$.
-Their binary expansions are repetitions of the block $0011$ after
-padding to length $4j$.
-
-The following finite sets specify the allowed carries in the
-certificate.
-\begin{align*}
- Z&=\{-10,-9,-4,-3,-1\},&
- O&=\{-8,-7,-5,-4,10\},\\
- P&=\{-2,-1,1,2,7,8,10\},&
- P^+&=P\cup\{4,5\},\\
- Q&=\{-7,-6,-4,-3,2,3,5,6\},&
- R&=\{-10,-9,5,6,8,9\},\\
- S&=\{1,2,4,5,10\},&
- U&=\{-8,-7,-5,-4\},\\
- U^+&=U\cup\{-6,-3\},&
- W&=\{2,3,5,6\},\\
- W^+&=W\cup\{4,7\},&
- H&=\{5,6,8,9\},\\
- I_0&=\{-10,-9\},&
- J_0&=\{-11,-6,-5,-3,-2\},\\
- K_0&=\{-10,-9,-7,-6,8,9\},&
- N&=U.
-\end{align*}
-The carry-set symbols in this display are local to the certificate.
-Distinct row names identify different registers, even when their
-carry sets agree.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Definition of $\Sc_m$. Empty index ranges are omitted.}
-\label{family:tab:states}
-\begin{tabular}{llll}
-\toprule
-Row & Index range & Register $A$ & Carry set\\
-\midrule
-$Z_0$ & & $0$ & $Z$\\
-$O_0$ & & $1$ & $O$\\
-$P_j$ & $1\le j\le k$ & $T_j$ & $P$\\
-$P_{k+1}$ & & $T_{k+1}$ & $P^+$\\
-$Q_j$ & $1\le j\le k+1$ & $2T_j$ & $Q$\\
-$R_j$ & $1\le j\le k$ & $4T_j$ & $R$\\
-$S_j$ & $1\le j\le k$ & $4T_j+1$ & $S$\\
-$U_j$ & $1\le j<k$ & $8T_j+1$ & $U$\\
-$U_k$ & & $8T_k+1$ & $U^+$\\
-$W_j$ & $1\le j<k$ & $8T_j+2$ & $W$\\
-$W_k$ & & $8T_k+2$ & $W^+$\\
-$H_j$ & $1\le j\le k$ & $T_{j+1}+1$ & $H$\\
-$I_0^{\rm row}$ & & $T_{k+1}-1$ & $I_0$\\
-$I_1^{\rm row}$ & & $V-1$ & $I_0$\\
-$J^{\rm row}$ & & $V$ & $J_0$\\
-$K^{\rm row}$ & & $V+1$ & $K_0$\\
-$N^{\rm row}$ & & $2T_{k+1}-1$ & $N$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{proposition}\label{family:prop:certificate}
-The set $\Sc_m$ defined in Table~\ref{family:tab:states} is closed under all
-predecessors in \eqref{family:eq:inverse}. It contains $(0,-1)$ and omits
-$(0,0)$. Its cardinality is $38k+50$.
-\end{proposition}
-\begin{proof}
-We first determine the most significant bit of every register.
-Put $X=16^k\ge16$, so $2^{m-1}=4X$ and $2^m=8X$.
-For $j\le k$, $T_j<X/5$. All rows with most significant bit zero
-are bounded by
-\[
- T_{k+1}+1=\frac{16X+4}{5}<4X;
- \qquad 8T_j+2\le\frac{8X+2}{5}<4X.
-\]
-The rows $Q_{k+1},I_1^{\rm row},J^{\rm row},K^{\rm row},N^{\rm row}$
-have respective registers
-\[
- \frac{32X-2}{5},\quad \frac{24X-9}{5},\quad
- \frac{24X-4}{5},\quad \frac{24X+1}{5},\quad \frac{32X-7}{5}.
-\]
-Each lies in $[4X,8X)$, so its most significant bit is one. This
-also verifies that every row defines a state in the prescribed space.
-
-Table~\ref{family:tab:inverse} gives the complete predecessor calculation.
-An unannotated destination means its whole carry set. A qualifier
-such as ``base $U$'' means the displayed smaller carry set, even
-when the destination row uses $U^+$. A dash denotes an empty image.
-Every entry allows both values $\beta=0,1$ and retains only
-$d^-\in\I$.
-
-\begin{table}[htbp]
-\centering\small
-\caption{All predecessor images from \eqref{family:eq:inverse}.}
-\label{family:tab:inverse}
-\begin{tabular}{llll}
-\toprule
-Current row & $\alpha$ & $x=0$ & $x=1$\\
-\midrule
-$Z_0$ & $0$ & $Z_0:\{-10,-9,-4,-3\}$ & $O_0$\\
-$O_0$ & $0$ & --- & $P_1$ (base $P$)\\
-$P_j$, all $j$ & $0$ & $Q_j$ & ---\\
-$Q_j$, $j\le k$ & $0$ & $R_j$ & $S_j$\\
-$Q_{k+1}$ & $1$ & $J^{\rm row}$ & $K^{\rm row}$\\
-$R_j$ & $0$ & --- & $U_j$ (base $U$)\\
-$S_j$ & $0$ & $W_j$ (base $W$) & ---\\
-$U_j$, $j<k$ & $0$ & --- & $P_{j+1}$ (base $P$)\\
-$U_k$ & $0$ & $I_0^{\rm row}$ & $P_{k+1}$ ($P^+$)\\
-$W_j$, all $j$ & $0$ & $H_j$ & ---\\
-$H_j$ & $0$ & --- & ---\\
-$I_0^{\rm row}$ & $0$ & --- & $N^{\rm row}$\\
-$I_1^{\rm row}$ & $1$ & --- & ---\\
-$J^{\rm row}$ & $1$ & --- & $U_k:\{-7,-6,-4,-3\}$\\
-$K^{\rm row}$ & $1$ & $W_k:\{3,4,6,7\}$ & ---\\
-$N^{\rm row}$ & $1$ & --- & $I_1^{\rm row}$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-For the carry column, each entry is the finite calculation
-\[
- \{3d-20\alpha-\beta+23x:
-               d\text{ in the current carry set},\ \beta\in\bits\}
-                    \cap\I.
-\]
-The register column follows from $T_{j+1}=16T_j+3$ and the two
-boundary identities
-\begin{equation}\label{family:eq:wrap}
-        4T_{k+1}-2^m=V,\qquad 2V-2^m=8T_k.
-\end{equation}
-For example, the row $Q_{k+1}$ has register $2T_{k+1}$ and
-$\alpha=1$. Its predecessor registers are $V,V+1$, and its carry
-images are $J_0,K_0$, respectively. The row $J^{\rm row}$ has
-$\alpha=1$. For $x=1$ it maps to register $8T_k+1$ and carries
-$\{-7,-6,-4,-3\}\subseteq U^+$. These boundary images explain the
-extra carries in $P^+,U^+,W^+$.
-
-Thus every possible predecessor lies in a listed row. This verifies
-closure for all $k\ge1$ using fixed finite carry sets and the exact
-identities \eqref{family:eq:T} and \eqref{family:eq:wrap}. No upper bound on $k$
-is used. Since $Z$ contains $-1$ and excludes $0$, and no other row
-has register zero, the two required inclusions follow.
-
-For the cardinality, the registers are distinct. In the interior,
-\[
- T_j<2T_j<4T_j<4T_j+1<8T_j+1<8T_j+2<T_{j+1},
-\]
-and $T_{j+1}+1$ lies strictly between $T_{j+1}$ and $2T_{j+1}$.
-At the final boundary $8T_k+2<T_{k+1}-1=16T_k+2$.
-Writing $T=T_{k+1}\ge51$, the additional
-order is
-\[
-       T-1<T<T+1<V-1<V<V+1<2T-1<2T.
-\]
-The register $1$ lies below $T_1=3$. Summing the sizes of the carry
-sets in Table~\ref{family:tab:states} now gives $38k+50$.
-\end{proof}
-
-Lemma~\ref{family:lem:predecessor} and Proposition~\ref{family:prop:certificate}
-exclude a positive witness for every $k\ge1$.
-
-\subsection{The base case and the sporadic exceptional set}
-For $k=0$ we have $m=3$ and $M=601$. The small certificate in
-Table~\ref{family:tab:base} replaces Table~\ref{family:tab:states}.
-
-\begin{table}[htbp]
-\centering\small
-\caption{A predecessor-closed certificate of $65$ states for $m=3$.}
-\label{family:tab:base}
-\begin{tabular}{cl}
-\toprule
-Register $A$ & Carry values\\
-\midrule
-$0$ & $\{-10,-9,-4,-3,-1,3,4,6,7,8,9\}$\\
-$1$ & $\{-8,-7,-6,-5,-4,-3,10\}$\\
-$2$ & $\{-10,-9,3,4,6,7\}$\\
-$3$ & $\{-10,-9,-2,-1,1,2,4,5,7,8,10\}$\\
-$4$ & $\{-11,-6,-5,-3,-2,8,9\}$\\
-$5$ & $\{-10,-9,-8,-7,-6,-5,-4,8,9\}$\\
-$6$ & $\{-7,-6,-4,-3,2,3,5,6\}$\\
-$7$ & $\{-10,-9,-8,-7,-5,-4\}$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Indeed, for each entry $(A,d)$ and $x,\beta\in\bits$, put
-\[
- \alpha=\lfloor A/4\rfloor,\qquad
- A^-=2A-8\alpha+x,\qquad d^-=3d-20\alpha-\beta+23x.
-\]
-Whenever $-11\le d^-\le10$, the value $d^-$ occurs in the row
-$A^-$ of Table~\ref{family:tab:base}. This is a direct check of $260$
-integer expressions. The table contains $(0,-1)$ and omits $(0,0)$,
-so Lemma~\ref{family:lem:predecessor} also excludes a witness for $k=0$.
-
-\begin{proof}[Proof of Theorem~\ref{thm:family}]
-The certificates prove $M\notin\mathcal V$ for every $k\ge0$.
-Since $M\equiv1\pmod3$, it does not belong to $\Obloc$: an element of
-$\Obloc$ coprime to $3$ would have to be congruent to $2$ modulo $3$.
-For $m\ge3$,
-\[
-       2\cdot3^{m+2}<23\cdot3^m-20<3^{m+3}.
-\]
-Thus $M$ lies in the second interval at scale $3^{m+2}$, so
-$M\notin\Obreal$. Hence $M\in\F$.
-The numbers $621\cdot3^{4k}-20$ are distinct and unbounded, proving
-that $\F$ is infinite.
-\end{proof}
-
-\FloatBarrier
-\section{Positive dimension for the sporadic family}
-\label{familypos:section}
-
-Although the family of Theorem~\ref{thm:family} admits no finite
-witnesses, the multiplication graph for each member has a reachable
-carry with two distinct return words. Put
-\[
- M_k=621\cdot3^{4k}-20,\qquad
- (m_k,L_k)=
- \begin{cases}(3,12),&k=0,\\(4k+3,12k+6),&k\ge1.\end{cases}
-\]
-\begin{theorem}[Dimension of an explicit subsystem]
-\label{familypos:main}
-For every $k\ge0$, let $d_k>0$ be the unique solution of
-\begin{equation}\label{familypos:eq:root}
-             3^{-m_kd_k}+3^{-L_kd_k}=1.
-\end{equation}
-There is a compact subset of $C(1,M_k)$ of Hausdorff dimension
-exactly $d_k$. Consequently
-\[
-             \dim_H C(1,M_k)\ge d_k>0,
-             \qquad M_k\in\mathcal H\setminus\mathcal V.
-\]
-If $\vartheta>1$ is the positive root of
-$\vartheta^4-\vartheta^3-1=0$, then
-\begin{equation}\label{familypos:eq:theta}
- d_k\ge\frac{\log_3\vartheta}{m_k},
-\end{equation}
-with equality for $k=0$ and strict inequality for $k\ge1$.
-\end{theorem}
-
-The exact value in~\eqref{familypos:eq:root} concerns the constructed
-subsystem. The full intersection may be larger. Lagarias~\cite{Lagarias}
-already exhibits positive dimension without a finite witness at
-$M=52$. We give an explicit subsystem throughout the family
-of Theorem~\ref{thm:family}.
-
-\subsection{Words and carry paths}
-
-In this section a word $w=w_0\cdots w_{\ell-1}$ is written
-\emph{least significant digit first}, with
-\[
- |w|=\ell,\qquad [w]=\sum_{j=0}^{\ell-1}w_j3^j.
-\]
-Juxtaposition denotes concatenation, so $[uv]=[u]+3^{|u|}[v]$.
-All displayed input and output words have digits in $\{0,1\}$.
-A carry transition for multiplication by $M\in\N$ is
-\begin{equation}\label{familypos:eq:carry}
-             Ma_j+c_j=b_j+3c_{j+1}.
-\end{equation}
-
-\begin{lemma}[An integer identity certifies a path]
-\label{familypos:lem:path}
-Let $c,d\ge0$ be integers, and let $w,v$ be binary words of
-the same length $\ell$. If
-\begin{equation}\label{familypos:eq:path}
-                 M[w]+c=[v]+3^\ell d,
-\end{equation}
-then digitwise multiplication gives an admissible path from carry
-$c$ to carry $d$, with input $w$ and output $v$.
-\end{lemma}
-
-\begin{proof}
-Reduction modulo $3$ identifies the first output digit with $v_0$.
-Since $Mw_0+c\ge0$, the quotient after removing this residue is a
-nonnegative integer. Subtract the first-digit equality from
-\eqref{familypos:eq:path} and divide by $3$. Repetition proves the
-claim at every digit, including the prescribed final carry.
-\end{proof}
-
-Suppose a fixed admissible prefix from carry $0$ reaches $c$, and
-two words $A,B$ return $c$ to itself. Any infinite concatenation of
-these two words, appended to the prefix, is an admissible input
-$x\in\Sigma$. Its output digits also lie in $\{0,1\}$, and they
-represent $Mx$. Telescoping~\eqref{familypos:eq:carry} through the
-first $n$ digits leaves the error $3^nc_n$, which tends to zero in
-$\Z_3$ because $c_n$ is an integer. Thus the whole construction
-lies in $C(1,M)$. It is essential here that the return carry is
-reachable from $0$.
-
-\subsection{The initial multiplier}
-
-For $k=0$ we have $M_0=601$. Take $c=69$ and the paths displayed below.
-\[
-\begin{array}{c|c|c|c}
- &\text{input}&\text{output}&\text{carries}\\\hline
- \text{prefix}&1110010010&1011001101&0\longrightarrow69\\
- A&010&001&69\longrightarrow69\\
- B&101110010010&110101101101&69\longrightarrow69
-\end{array}
-\]
-The respective input values are $6817,3,61354$, and the output
-values are $22636,9,204394$. The three exact identities are
-\begin{align*}
- 601\cdot6817&=22636+69\cdot3^{10},\\
- 601\cdot3+69&=9+69\cdot3^3,\\
- 601\cdot61354+69&=204394+69\cdot3^{12}.
-\end{align*}
-Lemma~\ref{familypos:lem:path} therefore supplies a reachable
-carry with two return words of lengths $3$ and $12$, starting
-with different digits.
-
-\subsection{A reachable carry for every positive parameter}
-
-Fix $k\ge1$ and write
-\[
- t=81^k,\quad m=4k+3,\quad L=12k+6,\quad
- M=621t-20=23\cdot3^m-20,\quad c=69t.
-\]
-The prefix
-\begin{equation}\label{familypos:eq:prefix}
-        P=(1100)^k\,111\,0^{4k}\,1\,0^{4k+2}
-\end{equation}
-has length $L$. Its value is
-\[
- p=[P]=\frac{t-1}{20}+13t+27t^2
-       =\frac{540t^2+261t-1}{20}.
-\]
-Using $3^L=729t^3$, direct multiplication gives
-\begin{equation}\label{familypos:eq:prefix-output}
- q:=Mp-23\cdot3^L
-      =\frac{151281t^2-5841t+20}{20}.
-\end{equation}
-We next verify that $q$ is the value of a binary ternary word of
-length $L$, allowing zeros at its high end. For $k=1$, its base-$81$
-digits in least-significant-first order are
-\[
-                         (1,36,27,12,1).
-\]
-For $k\ge2$ they are
-\[
- \bigl(1,\underbrace{0,\ldots,0}_{k-1},36,0,
-       \underbrace{4,\ldots,4}_{k-2},31,12,1\bigr).
-\]
-Indeed, the latter digit list is the identity
-\begin{align*}
- q={}&1+36\cdot81^k
-       +4\sum_{j=k+2}^{2k-1}81^j\\
-    &+31\cdot81^{2k}+12\cdot81^{2k+1}+81^{2k+2},
-\end{align*}
-which follows from the geometric sum formula and
-\eqref{familypos:eq:prefix-output}. An empty sum is zero.
-Every listed base-$81$ digit belongs to
-$\{0,1,4,12,27,31,36\}$ and hence has four ternary digits
-in $\{0,1\}$ after padding. The highest nonzero base-$81$ digit
-is $1$ in position $2k+2$, so the ternary length is at most
-$8k+9\le L$. Thus $P$ reaches carry $23$.
-
-The input $10$ with output $01$ then reaches $c$, since
-\begin{equation}\label{familypos:eq:entry}
-                  M+23=3+9c.
-\end{equation}
-Consequently the binary prefix $P10$ reaches $c=69t$ from the
-initial carry $0$.
-
-\subsection{Two return cycles}
-
-The short cycle is
-\[
- A=0^{m-2}10,\qquad |A|=m,\qquad [A]=3^{m-2}=3t.
-\]
-Its output is $0^{m-1}1$, because
-\begin{equation}\label{familypos:eq:short-cycle}
-                    M[A]+c=3^{m-1}+3^mc.
-\end{equation}
-For the long cycle, put
-\begin{equation}\label{familypos:eq:long-word}
- B=(1100)^{k-1}\,11010110\,(0110)^{k-1}\,01\,
-                              0^{4k+2}\,10.
-\end{equation}
-The lengths of its six successive pieces sum to $L$. To compute
-its value, write $r=81^{k-1}=t/81$ and use concatenation.
-\begin{align*}
- b=[B]
-   &=\frac{r-1}{20}+1003r
-      +\frac{19683}{20}r(r-1)+3t^2+81t^3\\
-   &=81t^3+\frac{63}{20}t^2+\frac7{30}t-\frac1{20}.
-\end{align*}
-Here $[11010110]=1003$ and $[0110]=12$. The two geometric
-sums account for the repeated four-digit pieces.
-The required output value is
-\begin{equation}\label{familypos:eq:long-output}
- z:=Mb+c-3^Lc
-       =\frac{20169t^3+4914t^2+1997t+60}{60}.
-\end{equation}
-For every $k\ge1$, the geometric sum formula gives the exact
-base-$81$ expression
-\begin{align*}
- z={}&1+27\cdot81^{k-1}+37\cdot81^k
-      +4\sum_{j=k+1}^{2k-1}81^j\\
-    &+13\cdot81^{2k}+13\cdot81^{2k+1}
-      +12\sum_{j=2k+2}^{3k}81^j+4\cdot81^{3k+1}.
-\end{align*}
-For $k\ge2$ the nonoverlapping terms give the digit list
-\[
- \bigl(1,\underbrace{0,\ldots,0}_{k-2},27,37,
-       \underbrace{4,\ldots,4}_{k-1},13,13,
-       \underbrace{12,\ldots,12}_{k-1},4\bigr).
-\]
-For $k=1$ only the first two terms overlap, combining to $28$.
-The list is $(28,37,13,13,4)$. All the digits in either list
-belong to $\{0,1,4,12,13,27,28,37\}$, each of which has only
-$0,1$ as ternary digits. The highest digit $4=(11)_3$ is in
-base-$81$ position $3k+1$ and occupies ternary positions
-$L-2,L-1$. Therefore $z<3^L$ and $z$ is a valid length-$L$
-output word.
-
-Lemma~\ref{familypos:lem:path}, applied to
-\eqref{familypos:eq:short-cycle} and
-\eqref{familypos:eq:long-output}, proves that both $A$ and $B$
-return to $c$. Their first digits are respectively $0$ and $1$.
-These identities and digit patterns apply to all $k\ge1$.
-
-\subsection{Dimension of the return-word construction}
-
-We give the dimension argument explicitly, including the differing
-word lengths. Write $m=m_k$ and $L=L_k$. For either construction above, let $K\subset\Z_3$
-be the set of all infinite concatenations of $A$ and $B$ without
-the fixed entry prefix. This is compact, and
-\[
-        K=([A]+3^mK)\ \cup\ ([B]+3^LK).
-\]
-The two pieces have different first ternary digits. In particular,
-the two-word code is prefix-free, its infinite addresses are
-unique, and these similarities have disjoint images on $K$.
-Let $d>0$ solve $3^{-md}+3^{-Ld}=1$. Existence and uniqueness
-follow from strict monotonicity. The left side decreases from
-$2$ to $0$ as $d$ increases from $0$ to infinity.
-
-Give the independent choices $A,B$ probabilities $3^{-md}$ and
-$3^{-Ld}$. The induced measure $\mu$ on $K$ assigns mass
-$3^{-ds}$ to an address cylinder whose completed blocks have
-total ternary length $s$. For a closed ball of radius $3^{-n}$, $n\ge1$, meeting $K$, the
-first $n$ ternary digits are fixed. Read the address up to the first
-block whose end is at depth $s\ge n$. Even if only its first digit
-has been seen, that digit identifies the block. The intersection of
-the ball with $K$ is exactly the corresponding address cylinder.
-Its mass is $3^{-ds}\le3^{-dn}$. The mass distribution principle gives
-$\dim_H K\ge d$.
-
-For the reverse inequality, stop each address at the first
-completed block of total length at least $n$. The stopped
-lengths lie in $[n,n+L-1]$. These finitely many address cylinders
-partition the address space, so the sum of their masses is $1$.
-Their image diameters are at most $3^{-s}$, and thus the sum
-of the $d$th powers of those diameters is at most $1$.
-They cover $K$ at arbitrarily small scales. It follows that
-$\mathcal H^d(K)\le1$ and $\dim_H K\le d$.
-
-Prepending the entry word $E$ maps $y\in K$ to $[E]+3^{|E|}y$.
-This similarity maps $K$ into $C(1,M_k)$, and preserves its dimension. We have proved the subsystem assertion in
-Theorem~\ref{familypos:main}. Theorem~\ref{thm:family} supplies
-$M_k\notin\mathcal V$.
-
-Finally $L_k\le4m_k$, with equality only for $k=0$.
-Since $\vartheta^{-1}+\vartheta^{-4}=1$, at
-$d=(\log_3\vartheta)/m_k$ the left side of
-\eqref{familypos:eq:root} is at least $1$, and is strictly
-larger for $k\ge1$. Monotonicity proves
-\eqref{familypos:eq:theta} and its asserted strictness.
-
-\begin{corollary}\label{cor:lift}
-The multipliers $3^r M_k$, $r,k\ge0$, all lie in
-$\F\cap(\mathcal H\setminus\V)$. The number of distinct such
-multipliers up to $X$ is
-\[
-                        \frac{(\log_3 X)^2}{8}+O(\log(2X)).
-\]
-\end{corollary}
-\begin{proof}
-A shift of digits preserves the two elementary tests, the existence
-of witnesses, and the set $C(1,M_k)$ itself. The exponent $r$ is
-recovered from the $3$-adic valuation, after which $k$ is unique.
-Since $601\cdot3^{4k}\le M_k\le621\cdot3^{4k}$, it suffices to
-count $r+4k\le Y$ with $Y=\log_3 X+O(1)$. Summing
-$\lfloor Y-4k\rfloor+1$ over $0\le k\le Y/4$ gives $Y^2/8+O(Y+1)$.
-\end{proof}
-
-\section{Local and universal representations}\label{numerator:section}
-For a positive integer $M\equiv1\pmod3$, write a finite
-representation as $P(3)=M Q(3)$, where $P,Q$ are nonzero polynomials
-with coefficients in $\bits$. Following \cite[Definition~1.1]{ADRS},
-the representation is \emph{universal} if $Q$ divides $P$ in $\Z[t]$,
-and \emph{local} otherwise. The polynomial $Q$ is monic, so divisibility
-over $\Q$ gives the same definition. By removing a common power of $t$
-we may assume $P(0)=Q(0)=1$. Indeed the first nonzero positions agree
-because $3\nmid M$. Removing this power leaves divisibility unchanged.
-
-\subsection{A two-parameter classification}
-The integers
-\[
-                        M_{n,k}=3^n+3^k-2,\qquad n>k\ge1,
-\]
-lie in $[3^n,3^{n+1}/2)$ and are congruent to $1$ modulo $3$.
-They therefore admit finite witnesses by Theorem~\ref{thm:band}.
-The following result determines when the equality at $3$ can be
-realized by a polynomial identity.
-
-\begin{theorem}\label{thm:types}
-For integers $n>k\ge1$, the types of representations of $M_{n,k}$
-are exactly those in the following table.
-\begin{center}
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Parameters & Universal exists & Local exists\\
-\midrule
-$k=1$ & yes & no\\
-$k\ge2,\ k<n<2k$ & no & yes\\
-$k\ge2,\ n\ge2k$ & yes & yes\\
-\bottomrule
-\end{tabular}
-\end{center}
-In every universal representation the quotient is
-$G(t)=1-t+t^k+t^n$.
-\end{theorem}
-
-For $k=1$ this agrees with \cite[Theorem~2.4(1)]{ADRS}.
-For $M_{3,2}=34$ the result is \cite[Corollary~3.2]{ADRS}, and
-the paragraph following that proof also lists $106=M_{4,3}$.
-The table in \cite[\S4]{ADRS} records both types for $88$ and $250$
-and only local entries for $268$ and $322$ among indecomposable
-representations. We give a uniform argument for all finite
-representations. Its first step uses coefficient comparison as in
-\cite[Lemma~2.3 and \S3.1]{ADRS}.
-
-\begin{lemma}\label{lem:forcing}
-If $P(3)=M_{n,k}Q(3)$, then $P-GQ$ is divisible by $t^n$.
-If the representation is universal, then $P=GQ$.
-\end{lemma}
-\begin{proof}
-Write $p_i,q_i$ for the coefficients of $P,Q$ respectively,
-extending both sequences by zero in either direction. We assume
-$p_0=q_0=1$, which suffices by the common-power reduction.
-For $0\le i<n$ the coefficient of degree $i$ in $P-GQ$ is
-\[
-                    p_i-q_i+q_{i-1}-q_{i-k}\in[-2,2].
-\]
-Since $(P-GQ)(3)=0$, a first nonzero coefficient in this range
-would be divisible by $3$, an impossibility. This proves the
-divisibility assertion.
-
-Suppose $P=HQ$. The polynomial $H$ is monic and
-$\deg H=\deg P-\deg Q=n$ by \eqref{eq:range}, since the intervals in
-that formula are disjoint for distinct exponents. Thus $\deg(H-G)<n$
-unless $H=G$. But $t^n$ divides $(H-G)Q$ and $Q(0)=1$, so $H=G$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:types}]
-Write $S_m=1+t+\cdots+t^{m-1}$, and for $a\ge0$ use
-$B_{a,b}=\sum_{i=a}^{b}t^i$, with empty sums equal to zero.
-
-\smallskip\noindent\emph{The case $k=1$.}
-Here $G=1+t^n$. All coefficients of $P-GQ$ lie in $[-2,1]$,
-so the first-nonzero-coefficient argument applies in every degree.
-The choice $Q=1$ gives a representation.
-
-\smallskip\noindent\emph{Exclusion for $k<n<2k$.}
-Suppose $P=GQ$. For $1\le i<k$, the identity
-$p_i=q_i-q_{i-1}\ge0$ forces $q_i=1$ by induction from $q_0=1$.
-For $k\le i<n$, we have $q_{i-k}=1$, whence
-$p_i=q_i-q_{i-1}+1\le1$. Thus
-$q_{k-1}\ge q_k\ge\cdots\ge q_{n-1}$.
-At $i=n$ the inequality $p_n=q_n-q_{n-1}+2\le1$ forces
-$q_n=0$ and $q_{n-1}=1$. All $q_i$ with $0\le i<n$ are now $1$.
-Since $n+1-k\le k\le n-1$,
-\[
-                 p_{n+1}=q_{n+1}-q_n+q_{n+1-k}+q_1\ge2 ,
-\]
-a contradiction. Lemma~\ref{lem:forcing} rules out every universal
-representation. Existence of a local one follows from
-Theorem~\ref{thm:band}.
-
-\smallskip\noindent\emph{Both types for $n\ge2k$, $k\ge2$.}
-A universal representation follows from
-\begin{equation}\label{eq:universal}
-             G S_k=1+B_{k+1,2k-1}+B_{n,n+k-1}.
-\end{equation}
-For a local representation, we construct digit polynomials $P,Q$
-with
-\begin{equation}\label{eq:local}
-                       GQ=P+(3-t)W,\qquad W\ne0 .
-\end{equation}
-Equality at $3$ follows immediately, while Lemma~\ref{lem:forcing}
-precludes divisibility.
-
-If $n>2k$, take
-\begin{align*}
- Q&=S_k+t^{n-1}+t^{n+k-1}, & W&=t^{n+k-1},\\
- P&=1+B_{k+1,2k-1}+t^{n-1}+B_{n+1,n+k-2}\\
-  &\qquad{}+t^{n+2k-1}+t^{2n-1}+t^{2n+k-1}.
-\end{align*}
-To check \eqref{eq:local}, add $G(t^{n-1}+t^{n+k-1})$ to
-\eqref{eq:universal}. The term at $n$ cancels and the three terms
-at $n+k-1$ combine with $-t^{n+k}$ to give $(3-t)W$.
-The remaining exponents in $P$ are disjoint because
-$2k-1<n-1$ and $n+2k-1<2n-1$.
-
-At the boundary $n=2k$ use instead
-\begin{align*}
- Q&=S_{k+1}+t^{2k}+t^{3k}+t^{4k-1},\qquad W=t^{2k}+t^{3k},\\
- P&=1+t^k+B_{k+2,2k-1}+B_{2k+1,3k-1}\\
-  &\qquad{}+t^{4k-1}+t^{4k}+t^{5k-1}+t^{5k}+t^{6k-1}.
-\end{align*}
-Indeed $G S_{k+1}=1+t^k+B_{k+2,2k}+B_{2k,3k}$.
-Adding the three shifted copies of $G$ gives
-\eqref{eq:local}. The two terms in $W$ account for the coefficients
-$3$ at $2k$ and $3k$ and the corrections at their successors.
-The displayed blocks of $P$ are disjoint even for $k=2$, when the
-first sum is empty. In both cases $Q$ also has distinct exponents.
-This proves the classification.
-\end{proof}
-
-\subsection{Short witnesses when the two exponents are consecutive}
-The bound on the ternary length of a witness in Theorem~\ref{thm:band} is exponential in the number of
-digits of the multiplier. When $n=k+1$, an explicit construction gives
-a quadratic bound. Here the index $k$ denotes the lower exponent.
-
-\begin{theorem}[Explicit finite witnesses]
-\label{numerator:local-family}
-For $N_k=M_{k+1,k}=4\cdot3^k-2$ with $k\ge1$, there are $0,1$ polynomials
-$P_k,Q_k$ with
-\[
- P_k(3)=N_k Q_k(3),\qquad
- \deg Q_k=k^2-1,\qquad\deg P_k=k(k+1).
-\]
-For $k\ge2$, the representation specified below is local.
-\end{theorem}
-\begin{proof}
-Set
-\begin{equation}\label{numerator:eq:q-family}
- Q_k(t)=\sum_{j=0}^{k-1}t^{(k+1)j}
-                         \sum_{i=0}^{k-j-1}t^i.
-\end{equation}
-The exponent intervals in the outer sum are disjoint, and the final
-one ends at $(k+1)(k-1)=k^2-1$. Thus $Q_k$ is a $0,1$ polynomial
-of the asserted degree, with constant term~1.
-For $k=1$, take $P_1=1+t^2$ and $Q_1=1$.
-Henceforth take $k\ge2$. Put $n=k(k+1)$ and set
-\begin{equation}\label{numerator:eq:p-family}
- P_k(t)=1+\sum_{i=2}^{k}t^{ki}
-       +\sum_{j=1}^{k-2}t^{k+(k+1)j}+t^{n-1}+t^n.
-\end{equation}
-The exponents in the second sum have distinct nonzero residues
-$1,\ldots,k-2$ modulo~$k$. The exponents in the first sum are
-multiples of~$k$. The final two exponents exceed all preceding ones.
-Hence all displayed exponents are distinct, so $P_k$ is also a
-$0,1$ polynomial, of degree~$n$.
-
-Shifting the blocks in
-\eqref{numerator:eq:q-family} and subtracting successive blocks gives
-\begin{equation}\label{numerator:eq:telescoping-one}
- (t^{k+1}-1)Q_k=\sum_{i=2}^{k+1}t^{ki}-S_k.
-\end{equation}
-A second identity is
-\begin{equation}\label{numerator:eq:telescoping-two}
- (t^k-1)Q_k=\sum_{j=0}^{k-1}t^{k+(k+1)j}-S_k.
-\end{equation}
-For completeness, multiplying \eqref{numerator:eq:q-family} by $t-1$
+In particular $C(2Q)/(2Q)\le5/16+o(1)$. For real $2Q\le X<6Q$
+and $t=X/Q$, dividing \eqref{env} at $n=\lfloor X\rfloor$ by $8X$
 gives
 \[
- (t-1)Q_k=\sum_{i=1}^{k}t^{ki}
-                     -\sum_{j=0}^{k-1}t^{(k+1)j}.
+ \frac{C(X)+S(\lfloor X\rfloor)}X=
+ \begin{cases}
+  1/2-3/(8t),&2\le t\le9/2,\\
+  15/(8t),&9/2<t<6
+ \end{cases}
+ +O\!\left(\frac{(k+1)^2}{X}\right).
 \]
-Multiplication by $t^k-1$, followed by
+The error has absolute value at most $2(k+1)^2/X$. Indeed, if
+$m=\min(\lfloor X\rfloor,D_{k+2})$ then $m$ differs from
+$\min(X,9Q/2)$ by less than one, and $u(m)\le k+2$.
+
+Write $g(X)=S(\lfloor X\rfloor)/X$. Let $f_-,f_+$ denote the lower
+and upper limits of $f$, and use the same subscripts for $g$.
+\begin{proposition}[Loss at the two endpoints]\label{prop:loss}
 \[
- (t^k-1)\sum_{i=1}^{k}t^{ki}=t^{k(k+1)}-t^k,
- \qquad
- (t^{k+1}-1)\sum_{j=0}^{k-1}t^{(k+1)j}=t^{k(k+1)}-1,
+ \frac{g_+}3\le\frac5{16}-f_-\le g_+,\qquad
+ g_-\le\frac5{12}-f_+\le3g_- .
 \]
-proves \eqref{numerator:eq:telescoping-two} after cancellation of the
-nonzero polynomial $t-1$.
-Adding \eqref{numerator:eq:telescoping-one} and
-\eqref{numerator:eq:telescoping-two}, and separating their extreme
-terms, now gives
-\begin{equation}\label{numerator:eq:division}
- \begin{split}
- P_k&=(t^{k+1}+t^k-2)Q_k+R_k,\\
- R_k&=3+2\sum_{i=1}^{k-1}t^i-t^k=(3-t)S_k.
- \end{split}
-\end{equation}
-At $t=3$, the remainder is zero, so
-$P_k(3)=(4\cdot3^k-2)Q_k(3)$.
-But $R_k$ is a nonzero polynomial with
-$\deg R_k=k<k^2-1=\deg Q_k$ for every $k\ge2$.
-Thus \eqref{numerator:eq:division} is polynomial division with a
-nonzero remainder. The displayed representation is local.
+In particular $f_-=5/16$ is equivalent to $S(n)=o(n)$ and implies
+$f_+=5/12$. The equality $f_+=5/12$ alone is equivalent to $g_-=0$.
+\end{proposition}
+\begin{proof}
+The profile bounds $f+g$ between $5/16+o(1)$ and $5/12+o(1)$, yielding
+the two bounds with coefficient one. Given large $X$, take the next
+$Y=2\cdot3^j$ with $X\le Y\le3X$. Monotonicity gives $g(X)\le3g(Y)$,
+where $f(Y)+g(Y)=5/16+o(1)$. Thus $g_+\le3(5/16-f_-)$. For the
+other endpoint, take the preceding $Z=3^j/2$ with $Z\le X\le3Z$.
+Then $g(Z)\le3g(X)$ and $f(Z)+g(Z)=5/12+o(1)$. Hence
+$5/12-f_+\le3g_-$. This proves all assertions.
 \end{proof}
+Whether $S(n)=o(n)$ remains open.
 
-
-For $k=2$ these polynomials give the witness $31$ for $34$ from
-the introduction. The construction gives a bound on the length,
-with no assertion of minimality.
-
-\section{A common polynomial quotient at 289}\label{sec:289}
-The table in \cite[\S4, pp.~24--25]{ADRS}, arXiv version~1,
-leaves open whether $289$ has a local indecomposable representation.
-We prove a statement about all finite representations. As in
-Section~\ref{sec:balance}, the starting point is the graph of
-multiplication by a fixed integer. Here a polynomial attached to each
-returning state records an identity valid along every closed path.
-
-\begin{theorem}[A common polynomial quotient for every representation]
-\label{numerator:main}
-Put
+For the stated finite upper bound, first let $Q\le n\le D_{k+1}$.
+Subtracting the gaps with $j<k$ only, including the empty sum at
+$k=0$, gives
 \[
- h(t)=1-t^2-t^3+t^4+t^5.
+ 12 C(n)-5n \le n+6u(n)-3Q/2+3/2+3k^2
+             \le 3(k+1)^2+4,
 \]
-For all nonzero polynomials $P,Q\in\Z[t]$ with coefficients in
-$\{0,1\}$,
-\begin{equation}\label{numerator:eq:universal}
- P(3)=289Q(3)\quad\Longrightarrow\quad P(t)=h(t)Q(t).
-\end{equation}
-In particular, every finite representation of~289 is universal, and
-there is no local representation of~289.
-\end{theorem}
+because $n\le(3Q-1)/2$ and $u(n)\le k+1$. The difference on the
+left decreases across the gap. For $2Q\le n<3Q$ the leading digit
+is $2$, so $u(n)\le k$ and \eqref{env} gives
+\[
+ 12 C(n)-5n\le 3(k+1)^2+6k-3Q/2+1/2\le3(k+1)^2+4.
+\]
+The last step uses $12k\le3\cdot3^k+7$, immediate at $k=0,1$
+and by induction thereafter. This proves the integer bounds.
+Passing to $n=\lfloor X\rfloor$ proves Theorem~\ref{main}, since
+$n+1>X$ and $k\le\log_3 X$. For an entirely discrete tail version,
+if $m\ge1$ and $n\ge3^{\max(m,7)}$, then
+\[
+              12mC(n)\le(5m+1)n .
+\]
+Indeed $k(3(k+1)^2+4)\le3^k$ for $k\ge7$ by induction.
+The lower bound, this tail bound and the separation inequality
+are combined in the Lean theorem \texttt{Cantor.problem\_1\_10}.
 
-\subsection{Returning carry paths and polynomial potentials}
+The statement over the reals can also use the explicit upper bound
+$5X/12+(\log_2(2X))^2$. Indeed $k+1\le\log_2(2X)$, and
+$3(k+1)^2+4\le12(k+1)^2$.
 
-For $M\equiv1\pmod3$, use the carry coordinate of \eqref{eq:edge}
-and all transitions in \eqref{numerator:eq:all-edges}. These formulas
-for the carry use only the residue condition on $M$. From
-\eqref{eq:tel} each reachable carry satisfies $0\le c_j<M/2$,
-since the input prefix is at most $(3^j-1)/2$ and all integral
-transitions preserve nonnegativity. Finite representations correspond
-to paths from zero back to zero with some nonzero input digit.
+The problem here allows the choice of a denominator. For the
+ternary digits of a power of two one would need the specific witness
+$N=1$. The counting argument imposes no such restriction.
 
-\begin{lemma}[Polynomial potential certificate]
-\label{numerator:potential}
-Suppose $S$ contains every state on every path from~0 back to~0.
-Let $h\in\Z[t]$ satisfy $h(3)=M$. Suppose polynomials
-$H_c\in\Z[t]$, for $c\in S$, satisfy $H_0=0$ and
-\begin{equation}\label{numerator:eq:potential}
- tH_{c'}=H_c+a h-b
-\end{equation}
-on every transition $c\xrightarrow{a,b}c'$ inside $S$.
-Then every finite witness satisfies $P=hQ$.
+\section{Two returns and dimension}\label{sec:two}
+
+Let $\Sigma$ be the set of $3$-adic integers with ternary digits in
+$\{0,1\}$, with distance $3^{-j}$ at the first differing position $j$
+(counting from zero). Write
+\[
+  C(1,M)=\{x\in\Sigma:Mx\in\Sigma\},\qquad
+  M_H(X)=\#\{1\le M\le X:\dim_H C(1,M)>0\}.
+\]
+The digit graphs for these intersections are studied in \cite{AL,ABL}.
+For example, Lagarias \cite[after Theorem 1.9]{Lagarias} points out
+that $52$ admits positive dimension. Indeed, it lies in the gap at
+$Q=27$, yet one can enter carry $24$ and return in two ways, since
+\[
+ 52\cdot337=28+24\cdot3^6,\quad 52\cdot12+24=24\cdot3^3,\quad
+ 52\cdot37+24=4+24\cdot3^4 .
+\]
+
+\begin{lemma}[Two return words]\label{lem:elem-code}
+Suppose a carry reachable from zero has two return paths with different
+first input digits and respective lengths $r,s\ge1$. Arbitrary
+concatenations of these paths after a fixed entry path give a compact
+subset of $C(1,M)$ of Hausdorff dimension $d$, where
+\[
+                           3^{-rd}+3^{-sd}=1.
+\]
+If the entry word has length $\ell$ and $K$ denotes this subsystem,
+then $\mathcal H^d(K)=3^{-\ell d}$. We use the convention that a set
+of diameter $D$ costs $D^d$.
 \end{lemma}
 \begin{proof}
-Multiply \eqref{numerator:eq:potential} on the $j$th edge by $t^j$
-and sum along a returning path of length~$n$. The potentials telescope to give
-\[
- t^nH_{c_n}-H_{c_0}
-   =h\sum_{j<n}a_jt^j-\sum_{j<n}b_jt^j.
-\]
-The left side is zero. This is an identity in $\Z[t]$ for each finite
-$n$, with no bound on the witness length.
+The equation has a unique positive root by continuity and strict
+decrease. The carry identity modulo $3^n$ at each depth $n$ gives
+membership in $C(1,M)$. Ignore the fixed entry word for now, since
+it multiplies distances by a constant. A finite list of complete blocks
+of total length $j$ determines an address cylinder of diameter exactly
+$3^{-j}$, as the next two choices differ at their first digit. Give it
+weight $3^{-jd}$. The root has weight one and the two children always
+split their parent's weight. At each fixed number of blocks the cylinders
+therefore cover the set at total $d$-cost one, with diameters tending
+uniformly to zero.
+
+Every cover by address cylinders has a finite subcover. Otherwise a
+cylinder without a finite subcover always has such a child, producing
+an address missed by the cover. Cylinders form a basis, proving
+compactness. Given any countable cover $(U_i)$, allocate positive
+errors $\varepsilon_i$ of total at most $\varepsilon$. For each
+nonempty intersection with the set choose an address in it. Along
+that address take the first cylinder with weight at most
+$(\operatorname{diam} U_i)^d+\varepsilon_i$. The entire intersection
+lies in this cylinder. Otherwise two addresses would split at an
+earlier cylinder, whose diameter would then be at most that of $U_i$.
+This contradicts the choice of the first cylinder. The argument
+includes singletons.
+
+A finite subcover by these cylinders costs at least one by refinement
+to a common number of blocks. Thus the original cover costs at least
+$1-\varepsilon$. The bounds coincide at one before restoring the
+entry word. Prefixing that word scales every diameter by $3^{-\ell}$
+and hence the measure by $3^{-\ell d}$.
 \end{proof}
 
-\subsection{The complete certificate for 289}
+\begin{lemma}[Location of the two returns]\label{lem:elem-location}
+For every $M>0$, a finite witness exists exactly when two return
+paths with distinct first input digits are available at carry zero.
+For the same multiplier, the following properties are equivalent.
+\begin{enumerate}
+\item $C(1,M)$ is uncountable.
+\item $C(1,M)$ has positive Hausdorff dimension.
+\item Two such returns occur at \emph{some} reachable carry.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Remove trailing ternary zeros from a witness and pad both rows to a
+common length. This gives a return from zero starting with input $1$,
+while the zero loop starts with $0$. Conversely a return at zero
+starting with $1$ gives a witness by the carry identity.
 
-For $M=289$, define the disjoint sets
-\begin{align*}
- S={}&\{0,1,4,11,12,32,33,37,44,48,96,100,107,111,112,\\
-     &\hspace{18mm}132,133,140,143,144\},\\
- D={}&\{5,14,15,16,43,46,98,101,128,129,130,139\}.
-\end{align*}
-Table~\ref{numerator:tab:certificate} lists all transitions out of
-$S\cup D$, using \eqref{numerator:eq:all-edges}, and gives the
-polynomials $H_c$ on~$S$. A dash marks a state in~$D$.
-Every listed destination is in $S\cup D$, so this set contains all
-states reachable from~0. Every transition out of $D$ stays in $D$,
-and $0\notin D$. Consequently every returning path stays in $S$.
-
-\begin{table}[tbp]
-\centering
-\small
-\setlength{\tabcolsep}{7pt}
-\begin{tabular}{rll}
-\toprule
-Carry $c$ & Potential $H_c(t)$ & All transitions $(a,b):c'$\\
-\midrule
-0 & $0$ & $(0,0):0;\quad (1,1):96$ \\
-1 & $1$ & $(0,1):0$ \\
-4 & $1+t$ & $(0,1):1$ \\
-5 & $\text{--}$ & $(1,0):98$ \\
-11 & $-1+t+t^{2}$ & $(1,0):100$ \\
-12 & $t+t^{2}$ & $(0,0):4;\quad (1,1):100$ \\
-14 & $\text{--}$ & $(1,0):101$ \\
-15 & $\text{--}$ & $(0,0):5;\quad (1,1):101$ \\
-16 & $\text{--}$ & $(0,1):5$ \\
-32 & $-1-t+t^{2}+t^{3}$ & $(1,0):107$ \\
-33 & $-t+t^{2}+t^{3}$ & $(0,0):11;\quad (1,1):107$ \\
-37 & $1+t^{2}+t^{3}$ & $(0,1):12$ \\
-43 & $\text{--}$ & $(0,1):14$ \\
-44 & $-1+2t^{2}+t^{3}$ & $(1,0):111$ \\
-46 & $\text{--}$ & $(0,1):15$ \\
-48 & $t+2t^{2}+t^{3}$ & $(0,0):16;\quad (1,1):112$ \\
-96 & $-t-t^{2}+t^{3}+t^{4}$ & $(0,0):32;\quad (1,1):128$ \\
-98 & $\text{--}$ & $(1,0):129$ \\
-100 & $1-t^{2}+t^{3}+t^{4}$ & $(0,1):33$ \\
-101 & $\text{--}$ & $(1,0):130$ \\
-107 & $-1+t^{3}+t^{4}$ & $(1,0):132$ \\
-111 & $t+t^{3}+t^{4}$ & $(0,0):37;\quad (1,1):133$ \\
-112 & $1+t+t^{3}+t^{4}$ & $(0,1):37$ \\
-128 & $\text{--}$ & $(1,0):139$ \\
-129 & $\text{--}$ & $(0,0):43;\quad (1,1):139$ \\
-130 & $\text{--}$ & $(0,1):43$ \\
-132 & $-t+2t^{3}+t^{4}$ & $(0,0):44;\quad (1,1):140$ \\
-133 & $1-t+2t^{3}+t^{4}$ & $(0,1):44$ \\
-139 & $\text{--}$ & $(0,1):46$ \\
-140 & $-1-t+t^{2}+2t^{3}+t^{4}$ & $(1,0):143$ \\
-143 & $-1+t^{2}+2t^{3}+t^{4}$ & $(1,0):144$ \\
-144 & $t^{2}+2t^{3}+t^{4}$ & $(0,0):48;\quad (1,1):144$ \\
-\bottomrule
-\end{tabular}
-\caption{A closed carry certificate for $M=289$. The 32 rows list
-all 42 edges out of the displayed states. Potentials are assigned
-exactly on $S$. The other 12 states form the closed set $D$.}
-\label{numerator:tab:certificate}
-\end{table}
-
-For each of the 26 edges with both endpoints in $S$, the displayed
-polynomials satisfy \eqref{numerator:eq:potential}. This is checked
-by subtracting the two sides coefficient by coefficient, with
-$h=1-t^2-t^3+t^4+t^5$. For example, the edges from~0, 4 and~144 give
-\[
- tH_{96}=h-1,\qquad tH_1=H_4-1,\qquad
- tH_{144}=H_{144}+h-1.
-\]
-The table is therefore a finite, explicit certificate for every
-hypothesis of Lemma~\ref{numerator:potential}. The full coefficient identities allow us to telescope before
-evaluating at any particular base.
-
-\begin{proof}[Proof of Theorem~\ref{numerator:main}]
-We have $h(3)=289$ and $H_0=0$. The preceding closure checks show that
-all returning paths stay in~$S$, and the table verifies the potential
-identity on every edge they can use. Apply
-Lemma~\ref{numerator:potential}.
+By Lemma~\ref{lem:elem-code}, two such returns give positive
+dimension. They also give an explicit injection of all binary
+sequences. Use the two words $AB,BA$ made from the return words
+$A,B$. With entry length $\ell$ and $h=|A|+|B|>0$, a first difference
+at position $i$ becomes a first difference exactly at $\ell+hi$.
+Each point of $C(1,M)$ supplies an infinite path by reducing the
+product modulo successive powers of three. Its carries stay in
+$[0,M/2)$ by the digit recurrence. Suppose no reachable carry has
+the two returns. Beyond a finite prefix an infinite path visits only
+vertices it visits infinitely often. Two occurrences of any such
+vertex must use the same next input digit, since each occurrence
+initiates a path back to that vertex. The digit determines the next
+carry, so the path is eventually periodic. Such inputs form a
+countable set of dimension zero, as one may cover the $i$th point
+by a cylinder of arbitrarily small diameter at cost at most
+$\varepsilon 2^{-i-1}$ for any fixed positive exponent.
 \end{proof}
 
-An explicit instance is
-\begin{equation}\label{numerator:eq:witness}
- (1-t^2-t^3+t^4+t^5)(1+t^2+t^3+t^5)
-       =1+t^7+t^9+t^{10},
+Removing powers of three preserves both membership
+tests by shifting output digits. If the remaining factor is $2$
+modulo $3$, the first nonzero input digit precludes any nonzero
+admissible input. Thus finite witnesses always imply positive
+dimension.
+
+
+\subsection{An integer test for dimension}
+The following formulation keeps real powers out of the discrete
+part of the argument. For $E\subseteq\Sigma$ let $\mathcal P(E)$
+mean that there exist integers $\ell\ge0$, $h>0$ with this property.
+For every countable cover $(U_i)_{i\ge0}$ of $E$ in $\Sigma$ and
+integers $r_i\ge0$ such that all members of $U_i$ agree in the
+first $\ell+hr_i$ positions, there exist $N,D\ge0$ with
+\begin{equation}\label{cost}
+ r_i\le D\quad(i<N),\qquad \sum_{i<N}2^{D-r_i}\ge2^D .
 \end{equation}
-which at $t=3$ is $289\cdot280=80920$.
+Finite covers may be padded by empty sets.
 
-\FloatBarrier
-\section{What remains to be counted}\label{sec:remaining}
+\begin{proposition}\label{metric}
+For $E=C(1,M)$, $M>0$, condition $\mathcal P(E)$ is equivalent to
+each of the three properties in Lemma~\ref{lem:elem-location}.
+In particular, for $3^k\le M<3^{k+1}/2$,
+\[
+   \low(M)=1\quad\Longleftrightarrow\quad M\in\V
+      \quad\Longleftrightarrow\quad \mathcal P(C(1,M)).
+\]
+\end{proposition}
+\begin{proof}
+Pull a cover back along the binary injection in the lemma. Each
+nonempty preimage agrees in the first $r_i$ binary digits, so it
+lies in a cylinder of weight $2^{-r_i}$. These cylinders have a
+finite subcover by the same binary tree argument as in
+Lemma~\ref{lem:elem-code}. Take $N$ beyond its indices and $D$
+at least all the first $N$ depths. Counting the $2^D$ binary
+prefixes gives~\eqref{cost}. Conversely, a countable set can be
+covered by singletons and empty sets with $r_i=i+1$, for which
+every finite partial sum of $2^{-r_i}$ is less than one.
+The last equivalence now follows from Theorem~\ref{band} and the
+lowest-digit obstruction for nonzero admissible input.
+\end{proof}
 
-The identity \eqref{eq:both} isolates the missing information in
-the distribution of $\F$ on the intervals $(2\cdot3^j,3^{j+1})$.
-For example, if $S(X)=o(X)$, then
-$\MC(X)/X=G(t)+o(1)$ with the normalization of
-Proposition~\ref{prop:env}. In that case the lower and upper limits
-would be $5/16$ and $5/12$. The bounds in this paper do not decide
-whether $S(X)=o(X)$.
+To see the metric meaning directly, let $d=(\log_3 2)/h$. In a
+cover at scale $3^{-\ell}$ write each nonzero diameter as $3^{-t}$
+and take $r=\lfloor(t-\ell)/h\rfloor$. Its $d$-cost is at least
+$3^{-\ell d}2^{-r}/2$. On sets of diameter zero choose $r$ so large
+that their combined binary weights are below $\varepsilon$.
+Thus~\eqref{cost} implies $\mathcal H^d(E)\ge3^{-\ell d}/2$.
 
-There is also a distinction between the quotient problem and the
-ternary digits of an individual power of two. If $4^b$ lies in a
-first interval, then it has a finite witness by
-Theorem~\ref{thm:band}. A power $4^b$ belonging to $\D$ must
-lie in such an interval, but it requires the particular witness
-$N=1$. The counting argument leaves that requirement open.
+Conversely, for any $E\subseteq\Sigma$ of positive dimension choose
+$0<d<\dim_H E$ and an integer $h>0$ with $2\cdot3^{-hd}\le1$.
+Since $\mathcal H^d(E)=\infty$, at some scale $3^{-\ell}$ every
+cover costs strictly more than one. In a cover as in~\eqref{cost}
+the $i$th cost is at most $3^{-(\ell+hr_i)d}\le2^{-r_i}$.
+A finite partial sum of the binary weights therefore exceeds one.
+Clearing denominators gives~\eqref{cost}. Thus $\mathcal P(E)$
+characterizes positive dimension for arbitrary subsets of $\Sigma$.
 
-\paragraph{Reproducibility.}
-All the arguments, including the finite certificates, are given above.
-The accompanying Python scripts independently search the first ten
-nontrivial scales using the carry coordinate alone, check the exact
-counting identities, and reproduce the word counts for $37$.
-They also verify the symbolic predecessor calculation, the cycle
-identities, the polynomial constructions and the coefficient identities
-for $289$. The finite samples supplement the proofs for unbounded
-parameters. The
-\href{https://ppadfoot.github.io/lagarias-ternary-quotients/}{article page}
-links to the source and checks. Versions 1--3 are archived in the
-\href{https://github.com/ppadfoot/ternary-cantor-quotients/releases}{GitHub release history}.
+\subsection{The same carry in both directions}
+Take $M>0$, $Q=3^s$ and a real solution $MA=QB$ with digits
+$0,1$ in both rows and $3\le A<9$. Set
+\[
+ u_i=\lfloor3^i A\rfloor,\quad z_i=\lfloor3^i QB\rfloor,\quad
+ c_i=z_i-Mu_i,\qquad i\ge0 .
+\]
+Absorbing $Q$ shifts the output digits. The unread tails give
+\[
+ M\{3^i A\}=c_i+\{3^i QB\},\qquad 0\le c_i\le M/2 .
+\]
+In particular $M\{3^i A\}$ never lies in $(1/2,1)$. If $a,b$
+are the next digits of $A$ and $QB$, respectively, then
+$Ma+c_{i+1}=b+3c_i$. Thus the real prefixes follow the carry
+graph backwards. Each $c_i$ has a path to zero with nonzero input
+$u_i$, by $Mu_i+c_i=z_i$.
 
-\paragraph{AI assistance.}
-The author used ChatGPT and Codex for mathematical exploration,
-proof development, editing, implementation of checks and internal
-review. The internal reviews were performed by AI agents. No external
-peer review or proof-assistant verification of this manuscript is claimed.
+\newpage
+\begin{proposition}\label{prop:meeting}
+For every $r\ge1$ with $2\cdot3^r>M$, the following are equivalent.
+\begin{enumerate}
+\item $M\in\V$.
+\item In some such solution, some $c_i$ is reachable from zero.
+\item In some such solution, $\{3^i A\}<1/M$ for some $i\ge0$.
+\item In some such solution, $A$ has a block of $r$ consecutive
+zeros after the radix point.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+A finite witness $N$ gives the terminating pair $(QN,MN)$ after
+rescaling both entries by the same power of three to normalize $A$.
+A zero block gives $M\{3^i A\}\le M/(2\cdot3^r)<1$ at its start,
+so the small-tail condition holds. That condition forces $c_i=0$.
+Conversely, reaching $c_i$ from zero and following
+the path back gives a nontrivial return to zero.
+\end{proof}
+Thus without a finite witness \emph{every} normalized real solution
+has uniformly bounded runs of zeros. The $3$-adic test uses two returns
+at any carry reachable from zero.
 
-\paragraph{Contact.}
-\href{mailto:yuzhakovtimofei@gmail.com}{yuzhakovtimofei@gmail.com}
+\section{A forced four-digit block in the second interval}
+\label{sec:forced-four}
+
+The candidate family below appears in Bai, Meleshko, Riasat and
+Shallit~\cite[Section 1.4]{BMRS}, who credit Haque and Shallit for
+early examples, and in OEIS~\cite{OEIS}. For the case
+$k=4$ see also Jandhyala~\cite{Jandhyala}. The exclusions for all
+$k$ already appear in~\cite{Vthree,Vfour}.
+
+The proof in~\cite{LTS} already forces digits from the most
+significant end. Its lemma \texttt{force} gives, after normalization,
+the periodic digits used below. We group four digits at a time,
+work with an integer remainder, and state the resulting uniqueness
+for infinite expansions explicitly. The key cancellation comes
+from $20\cdot4=81-1$. The block $0011$, read most significant digit
+first in this argument, has value $4$.
+
+\begin{theorem}[A single real solution]\label{thm:real-forced}
+Put $Q=27\cdot81^k$ and $M=23Q-20$, where $k\ge0$. Allow
+nonnegative real numbers with ternary digits $0,1$, including
+infinite expansions to the right of the radix point. Subject to
+$3\le A<9$, the equation $MA=QB$ has exactly one such pair, namely
+\[
+ A=\frac{81}{20}=(11.\overline{0011})_3,\qquad
+ B=93+\frac3{20}-\frac3{81^k}.
+\]
+\end{theorem}
+\begin{proof}
+The displayed $A$ equals $4+4/80$. For $B$ start with integer part
+$93=(10110)_3$ and repeat $0110$ after the point, giving fractional
+part $12/80$. If $k>0$, change the $k$th such block to $0100$.
+For $k=0$, change the integer part to $90=(10100)_3$ instead.
+These expansions verify existence by direct substitution.
+
+Let $v=\lfloor81^n A\rfloor$ and $w=\lfloor81^n B\rfloor$ for
+$n\ge0$. Both unread tails lie in $[0,1/2]$. Thus
+\[
+ R=Qw-Mv,\qquad -Q\le2R\le M.
+\]
+Write $U=R+1$. Appending four digits of values $x,y\in\D_4$ to
+$v,w$ gives
+\begin{equation}\label{eq:forced-four}
+ U'=81U+(y-23x)Q+20(x-4),\qquad
+ 1-Q/2\le U'\le23Q/2-9.
+\end{equation}
+We claim that at every cut
+\[
+ U=pQ+h,\qquad p\in\{1,2,4,5\},\qquad
+ h\in\{0\}\cup\{81^j:1\le j\le k\}.
+\]
+Thus $27h\le Q$, and $81h$ is either an allowed value or $3Q$.
+
+Initially $v=3$ or $4$. If $v=3$, the window forces
+$66\le w\le80$, impossible for a digit integer. If $v=4$, then
+$U=(w-92)Q+81$. For $Q=27$ the window gives $89\le w\le100$,
+leaving $90,91,93,94$ and hence $h=0$. For $Q\ge2187$ it gives
+$92\le w\le103$, leaving $93,94$ and hence $h=81$.
+
+At any further step, $U'$ decreases with $x$ and increases with $y$.
+Use $0\le y\le40$ in~\eqref{eq:forced-four}.
+\begin{itemize}
+\item For $p=1$, the choice $x\le3$ gives $U'\ge12Q-20$,
+and $x\ge9$ gives $U'\le-83Q+100$. Both violate the window.
+\item For $p=2$, the choice $x\le4$ gives $U'\ge70Q$,
+and $x\ge9$ gives $U'\le-5Q+100+81h$. The latter is below
+the window since either $h=0$ or $Q\ge2187$.
+\item For $p=4,5$, the choice $x\le13$ gives $U'\ge25Q+180$,
+and $x\ge27$ gives $U'\le-173Q+460$.
+\end{itemize}
+The gaps in $\D_4$ leave only $p=1$ and $x=4$. Now
+$U'=(y-11)Q+81h$. If $81h$ is allowed, the window requires
+$11\le y\le22$, so $y\in\{12,13\}$. If $81h=3Q$, it requires
+$8\le y\le19$, so $y\in\{9,10,12,13\}$. This proves the claim with
+$h'=81h$ or $h'=0$, respectively.
+
+Every prefix therefore starts at $v_0=4$ and satisfies
+$v_{n+1}=81v_n+4$. Hence $20v_n+1=81^{n+1}$, forcing the stated
+$A$ and then $B$. Even at the level of prefixes, $p=1$ gives
+$Q\le Qw-Mv+1\le Q+Q/27$, so $v$ determines $w$ uniquely.
+\end{proof}
+
+\begin{theorem}[Primitive exceptions]\label{thm:forced-four}
+For every $k\ge0$, the integer $621\cdot3^{4k}-20$ belongs to
+$\F$ and is congruent to $1$ modulo $3$. These integers increase
+strictly with $k$.
+\end{theorem}
+\begin{proof}
+If $Ma=b$ for positive digit integers $a,b$, multiply $Qa,b$ by a
+common integer power of three, allowing negative exponents, to
+normalize the first number to $[3,9)$. This gives a terminating
+pair in Theorem~\ref{thm:real-forced}, which is impossible.
+Equivalently, once both tails vanish we have $U=1$, contradicting
+$U\ge Q$. Finally $M\equiv1\pmod3$ and
+$2\cdot3^{4k+5}<M<3^{4k+6}$. Thus $M$ passes both elementary
+tests. Strict increase is immediate.
+By Proposition~\ref{prop:meeting}, none of the carries $c_i$
+of the unique normalized real pair is reachable from zero.
+\end{proof}
+
+\subsection{Two returns away from zero}
+For the very same $M=621\cdot81^k-20$, a change of carry makes
+two different returns possible. This time all blocks are listed
+\emph{low end first}. We use $\langle x\rangle_d$ for the word
+of length $d$ and value $x$, with high zeros supplied as necessary.
+The product of two blocks in this notation means concatenation,
+so its value is $x+3^d y$ for blocks $\langle x\rangle_d\langle y\rangle_e$.
+
+\begin{proposition}\label{loops}
+Put $t=81^k$, $c=69t$, $m=4k+3$, and set $L=12$ if $k=0$,
+$L=12k+6$ otherwise. From zero one can reach $c$. At $c$ there
+are returns of lengths $m,L$ starting with input $0,1$, respectively.
+Consequently $C(1,M)$ has a compact subset of dimension $d_k$ where
+\[
+ 3^{-md_k}+3^{-Ld_k}=1,\qquad
+ d_k\ge \frac{\log_3\vartheta}{m},\quad
+ \vartheta>1,\quad \vartheta^4-\vartheta^3-1=0 .
+\]
+Equality in the bound holds exactly for $k=0$. For the subsystem
+constructed below the critical measure is $3^{-p d_k}$, where
+$p=10$ for $k=0$ and $p=12k+8$ otherwise.
+\end{proposition}
+\begin{proof}
+The short return has input $3t$ and output $9t$, since
+$M(3t)+c=9t+3^m c$. For $k=0$ the two missing identities are
+\[
+  601\cdot6817=22636+69\cdot3^{10},\qquad
+  601\cdot61354+69=204394+69\cdot3^{12}.
+\]
+Their inputs and outputs, low end first, are
+\[
+ (1110010010,1011001101)\qquad (101110010010,110101101101).
+\]
+
+The reverse carries have a common shape for the entire family.
+Indeed $M\equiv1\pmod{20}$, so put $D_*=(M-1)/20$. With
+$A=81/20$ we have $\{3^i A\}=(3^i\bmod 20)/20$. Thus
+\[
+ c_i=\lfloor M\{3^i A\}\rfloor=D_*(3^i\bmod20).
+\]
+The four successive carries are $D_*,3D_*,9D_*,7D_*$ and repeat.
+Each has a path to zero and none is reachable from zero.
+For $601$ they are $30,90,270,210$, whereas the reachable carry
+$69$ supports the two returns above.
+
+For $k=j+1$ put $D=4j$, $r=81^j$ and $u=(r-1)/20$. The same
+relation $20\cdot4=81-1$ now supplies the two useful words of length
+$D$. They have values $u$ and $3u$, consisting of $j$ copies of
+$1100$ and $0110$ respectively. Both are empty when $j=0$.
+In the following displays a row denotes the value of the joined word.
+All four words have length $3D+18=L$.
+\[
+\begin{aligned}
+ P&=\langle4\rangle_4\langle u\rangle_D
+      \langle13\rangle_{D+7}\langle1\rangle_{D+7},\\
+ Y&=\langle1\rangle_{D+4}\langle36\rangle_7
+      \langle3u\rangle_D\langle280\rangle_{D+7},\\
+ B&=\langle u\rangle_D\langle1003\rangle_8
+      \langle3u\rangle_D\langle3\rangle_{D+8}\langle1\rangle_2,\\
+ Z&=\langle1\rangle_{D+3}\langle112\rangle_5
+      \langle u\rangle_D\langle1066\rangle_8\langle3u\rangle_D\langle4\rangle_2 .
+\end{aligned}
+\]
+Every constant value has only digits $0,1$ in the indicated length.
+The two identities to check are
+\[
+                   MP-Y=23\cdot3^L,\qquad
+                   MB-Z=(3^L-1)c .
+\]
+For a direct check use $t=81r$, $3^D=r$ and $r=1+20u$ in
+\begin{align*}
+ P &=4+81\big(u+r(13+3^7 r)\big),\\
+ Y &=1+81r\big(36+3^7(3u+280r)\big),\\
+ B &=u+r\big(1003+3^8(3u+r(3+3^8 r))\big),\\
+ Z &=1+27r\big(112+3^5(u+r(1066+3^8(3u+4r)))\big).
+\end{align*}
+Expansion gives the two displayed differences using $3^L=3^{18}r^3$.
+Thus $P$ leads to $23$, and $M+23=3+9c$ completes the entry.
+The word $B$ begins with input $1$ even for $j=0$, since then
+$1003\equiv1\pmod3$. This proves all path assertions by \eqref{join}.
+
+Apply Lemma~\ref{lem:elem-code}. Since $L\le4m$, substitution of
+$d=(\log_3\vartheta)/m$ gives a left side at least
+$\vartheta^{-1}+\vartheta^{-4}=1$, strictly larger for $k>0$.
+\end{proof}
+
+Multiplication by $3^s$ shifts the output, preserving both tests
+and the entire intersection. Distinct pairs $(s,k)$ give distinct
+multipliers, since $s$ is the valuation. Let $J(X)$ be their count up to $X$.
+For $y=\log_3 X\ge7$ we have
+\[
+ (y-7)^2\le8J(X)\le(y-1)^2 .
+\]
+Indeed, $3^{s+4k+5}<3^s M<3^{s+4k+6}$. With $t=\lfloor y\rfloor$
+the count is between $N(t-6)$ and $N(t-5)$, where for integers $L\ge0$
+\[
+ N(L)=\#\{(s,k)\in\mathbb Z_{\ge0}^2:s+4k\le L\}
+     =(\lfloor L/4\rfloor+1)(L+1-2\lfloor L/4\rfloor).
+\]
+The bounds follow from $L^2\le8N(L)\le(L+4)^2$, by writing
+$L=4a+b$ with $0\le b<4$. In particular
+$J(X)=(\log_3 X)^2/8+O(\log(2X))$.
+
+\section{When the carries vanish}\label{sec:polynomial}
+A digit polynomial has coefficients in $\{0,1\}$. As in
+Anders, Dawsey, Reznick and Sisneros-Thiry~\cite{ADRS}, call a
+representation $P(3)=M Q(3)$ by nonzero digit polynomials
+\emph{universal} if $Q$ divides $P$ in $\mathbb Z[t]$ and
+\emph{local} otherwise. Write $q_i,p_i$ for their digits, padded
+by zeros on both sides.
+
+Choose any $F\in\mathbb Z[t]$ with $F(3)=M$. If $a_i$ denotes the
+coefficient of $t^i$ in $FQ-P$, put
+\[
+ e_i=-\sum_{j\ge i}a_j3^{j-i}.
+ \qquad
+ 3e_{i+1}=e_i+a_i.
+\]
+These integers vanish for large $i$. The equality at $3$ says
+$e_0=0$, whereas $P=FQ$ says that every $e_i$ vanishes. The choice
+$F=M$ recovers ordinary multiplication. A sparse choice of $F$
+can make the first possible nonzero carry easy to detect.
+
+\subsection{Two exponents and an explicit short witness}
+\begin{theorem}\label{thm:types}
+Let $n>k\ge1$, $M=3^n+3^k-2$ and $J=\lceil k/(n-k)\rceil$.
+There is an explicit representation with
+$\deg Q=kJ-1$ and $\deg P=n+kJ-1$.
+Universal representations exist exactly when $n\ge2k$, and all
+have quotient $G=1-t+t^k+t^n$. Local representations exist
+exactly when $k\ge2$.
+\end{theorem}
+
+\begin{proof}
+\emph{A single construction.} Write $S_k=1+t+\cdots+t^{k-1}$. Set
+\[
+ Q=\sum_{j=0}^{J-1}\ \sum_{jn\le i<(j+1)k}t^i,\qquad
+ P=(t^n+t^k-2)Q+(3-t)S_k.
+\]
+The consecutive blocks of $Q$ have lengths $k-j(n-k)$ and the
+last ends at $kJ-1$. The nonnegative zero positions are precisely
+the union of the intervals $[jk,jn)$ for $j\ge1$. Indeed, in the
+block $[jk,(j+1)k)$, the rightmost endpoint among intervals that
+have begun is $jn$. Equivalently, for $i\ge0$,
+\[
+ q_i=1\quad\Longleftrightarrow\quad
+ \lfloor i/k\rfloor=\lfloor i/n\rfloor .
+\]
+Each interval $[jk,jn)$ has length at least
+$n-k$, so its two translates by $k$ and $n$ cover exactly
+$[(j+1)k,(j+1)n)$. Thus for $i\ge n$ a digit $q_i$ is zero if and
+only if at least one of $q_{i-k},q_{i-n}$ is zero. This also holds
+for $k\le i<n$, where $q_i=q_{i-n}=0$. Consequently
+\[
+ q_i=q_{i-k}q_{i-n}\quad(i\ge k),\qquad
+ p_i=|q_{i-k}-q_{i-n}|\quad(i>k).
+\]
+Direct substitution gives $p_0=1$, $p_1=\cdots=p_k=0$. Hence $P$
+is a digit polynomial of the stated degree and evaluation at $3$
+gives a representation. When $n\ge2k$ we have $Q=S_k$ and $P=GQ$.
+When $n<2k$ we have $k\ge2$, $J\ge2$, and the nonzero remainder
+$(3-t)S_k$ has degree $k<\deg Q$. In particular $n=k+1$ gives a
+denominator of exactly $k^2$ digits.
+
+\emph{Forcing the quotient.}
+Cancel any common initial zeroes. Then $p_0=q_0=1$, since $M$ is a
+unit modulo $3$. Take $F=G$. For $i<n$,
+\[
+ a_i=q_i-q_{i-1}+q_{i-k}-p_i\in[-2,2].
+\]
+Starting from $e_0=0$, the recurrence forces $a_i=e_{i+1}=0$ in
+this range. For $k=1$ the same conclusion holds at every position
+because $G=1+t^n$. In general $-2\le a_i\le3$, so the carries stay in $\{0,1\}$.
+Write $b=\deg Q$. For $i\ge n+b$ one has
+$3e_{i+1}=e_i+q_{i-n}-p_i\in[-1,2]$, forcing $e_{i+1}=0$.
+At $i=n+b$ this forces $e_i=0$ and $p_i=1$ since $q_b=1$.
+All higher $p_i$ vanish. Thus $P-GQ$ can be supported only
+in $[n,n+b)$. In any universal representation $P=HQ$ this difference
+is $(H-G)Q$. If $H-G$ were nonzero, its lowest exponent would be
+at least $n$ since $q_0=1$, and the product would reach at least
+degree $n+b$. Thus $H=G$.
+
+If $k<n<2k$ and $P=GQ$, then $p_i=q_i-q_{i-1}\ge0$ for $1\le i<k$,
+so $q_0=\cdots=q_{k-1}=1$. For $k\le i<n$ one has
+$p_i=q_i-q_{i-1}+1\le1$, so $q_i$ cannot increase. But
+$p_n=q_n-q_{n-1}+2\le1$ forces $q_{n-1}=1$ and $q_n=0$. All
+earlier $q_i$ are therefore one, giving
+$p_{n+1}=q_{n+1}+q_{n+1-k}+q_1\ge2$, a contradiction.
+
+\emph{A local representation when $n\ge2k$ and $k\ge2$.}
+Use $P=GQ-(3-t)W$ with the following two choices. Write
+$[a,b]_t=\sum_{a\le i\le b}t^i$, allowing empty intervals.
+When $n>2k$, take
+\[
+ Q=S_k+t^{n-1}+t^{n+k-1},\qquad W=t^{n+k-1}.
+\]
+Expanding gives
+\[
+ P=1+[k+1,2k-1]_t+t^{n-1}+[n+1,n+k-2]_t
+    +t^{n+2k-1}+t^{2n-1}+t^{2n+k-1}.
+\]
+For $n=2k$, take
+\[
+ Q=S_{k+1}+t^{2k}+t^{3k}+t^{4k-1},\qquad W=t^{2k}+t^{3k}.
+\]
+Here the expansion is
+\begin{align*}
+ P={}&1+t^k+[k+2,2k-1]_t+[2k+1,3k-1]_t\\
+ &+t^{4k-1}+t^{4k}+t^{5k-1}+t^{5k}+t^{6k-1}.
+\end{align*}
+In each display the exponent blocks are disjoint and in increasing
+order. Since $W\ne0$, the equality at $3$ does not lift to $P=GQ$.
+The forcing argument excludes any other polynomial quotient.
+\end{proof}
+
+For $k=1$ see also~\cite[Theorem~2.4(1)]{ADRS}. The cases $34$
+and $106$ are discussed in~\cite[\S3]{ADRS}.
+For $k<n<2k$ the formula above gives a denominator with
+$k\lceil k/(n-k)\rceil\le k^2$ digits without searching for a
+return path.
+
+\subsection{The multiplier 289}
+The table in~\cite[\S4, pp.~24--25]{ADRS} marks the local case of
+$289$ as undecided. Here a first nonzero carry forces another one.
+
+\begin{theorem}\label{thm:289}
+Every finite digit representation $P(3)=289 Q(3)$ satisfies
+\[
+               P=(1-t^2-t^3+t^4+t^5)Q .
+\]
+\end{theorem}
+
+\begin{proof}
+Take $F=1-t^2-t^3+t^4+t^5$. Before reading position $i$, record
+the five most recent input digits $a,b,c,d,x$ in chronological
+order and the carry $e=e_i$. The next input and output digits
+$u,v$ satisfy
+\[
+             3e'=e+a+b-c-d+u-v.
+\]
+Suppose a carry leaves zero. Since $|a+b-c-d+u-v|\le3$, a positive
+departure requires $a=b=u=1$ and $c=d=v=0$, leaving the state
+$(100x1,+1)$. A negative departure gives the bitwise complement
+and opposite sign. Complementing all digits and reversing the
+sign of the carry preserves the equation. For a positive departure
+the only two patterns are
+\[
+\begin{aligned}
+ (10011,+1)&\longrightarrow(00110,0)\longrightarrow(01100,-1),\\
+ (10001,+1)&\longrightarrow(00011,+1)\longrightarrow(0011y,0)
+                      \longrightarrow(011y0,-1),
+\end{aligned}
+\]
+where $y$ is either digit. In both cases the carry leaves zero
+again, with the opposite sign, two or three columns later. There
+can be no last departure, whereas finite words have eventually
+zero carry. Therefore all carries vanish and $P=FQ$.
+\end{proof}
+For instance $F(1+t^2+t^3+t^5)=1+t^7+t^9+t^{10}$.
+
+\section{Positive dimension by a finite sieve}\label{sec:finite-sieve}
+Here is an elementary proof of the qualitative density needed for the
+comparison with $C$. The key observation is that a suitable divisor
+congruent to $13$ modulo $24$ forces two different returns in the carry
+graph. We need no estimate on primes in arithmetic progressions.
+
+
+For $M\equiv1\pmod3$, we first isolate the possible obstruction to
+two returns. A forced cycle gives many fractions in a small set of
+ternary intervals. We bound their denominators using only finite
+sums and products. A simple sign calculation then rules out a
+different kind of cycle.
+
+\subsection{Denominators of forced cycles}
+
+Call $D$ the set of integers $d>1$ prime to $3$ for which some reduced
+fraction $a/d\in(0,1)$ has its entire orbit under $x\mapsto 3x\bmod 1$
+in $(0,1/3)\cup(2/3,1)$. Write $o(d)$ for the order of $3$ modulo $d$.
+
+\begin{lemma}\label{lem:elem-sum}
+One has $\sum_{d\in D}1/d<\infty$. More precisely, for integers
+$m\ge200$ and every $Z\ge1$,
+\[
+    \sum_{\substack{d\in D\\3^{3m^4}<d\le Z}}\frac1d
+       \le (3/4)^m .
+\]
+\end{lemma}
+\begin{proof}
+Fix an integer $m\ge200$ and put
+\[
+ A=(m-1)^4,\quad B=m^4,\quad X=3^{3B},\quad Y=3^{5m},\quad
+ H=\sum_{n\le X}\frac1n\le1+6B .
+\]
+The bound on $H$ follows by grouping terms between powers of three.
+We first estimate the harmonic weight $\sum 1/n$ of the integers
+$n\le X$ discarded in the following four steps. Multiples of an
+integer $b$ have weight at most $H/b$.
+
+\begin{enumerate}
+\item Discard integers with more than $m$ distinct prime divisors.
+Their weight is at most $2^{-m}H^2$, since $2^{\omega(n)}$ counts
+squarefree divisors and $\sum_{ab\le X}1/(ab)\le H^2$.
+\item Discard multiples of $p^2$ for every integer $p>Y$ and, for
+each integer $2\le p\le Y$, multiples of the first power of $p$ at least $Y^2$. The
+combined weight is at most $2H/Y$, using $\sum_{j>Y}j^{-2}\le1/Y$.
+\item Discard integers divisible by distinct primes $p,q$ with
+$\gcd(p-1,q-1)>Y$. Their weight is at most
+\[
+ H\sum_{b>Y}\left(\sum_{1\le j\le X}\frac1{bj+1}\right)^2
+ \le H^3/Y .
+\]
+Indeed, for each such pair use $b=\gcd(p-1,q-1)$ and the bound
+$H/(pq)$, then enlarge the two prime sums to integer sums.
+\item Discard multiples of a prime $p>Y$ if $3^j\equiv1\pmod p$
+for some $j>0$ with $j^5\le p^2$. In the range
+$3^{5i}<p\le3^{5(i+1)}$ this implies $j\le J=3^{2(i+1)}$.
+Each such prime divides $\prod_{j=1}^J(3^j-1)<3^{J^2}$.
+There are at most $J^2$ of them since $p\ge3$. Their total cost
+over $i\ge m$ is bounded by $81H\sum_{i\ge m}3^{-i}\le162H/3^m$.
+\end{enumerate}
+
+Let $3^{3A}<n\le X$ survive these steps. Take \emph{any} $j>0$
+with $3^j\equiv1\pmod n$. For each prime power $p^a$ exactly
+dividing $n$ put $b_p=\gcd(j,p-1)$. Then
+\[
+             p^{2a}\le Y^4 b_p^5 .
+\]
+Indeed, for $p\le Y$ we have $p^a<Y^2$. For $p>Y$ we have $a=1$
+and $3^{b_p}\equiv1\pmod p$ by Fermat's little theorem and the
+Euclidean algorithm on $j,p-1$. Step four gives $p^2<b_p^5$.
+The least common multiple of the $b_p$ divides $j$. When adjoining
+one $b_p$, the loss relative to multiplication is at most the
+product of its gcds with the preceding terms, by comparing prime
+exponents. There are at most $m$ terms and each pairwise gcd is
+at most $Y$. Thus $\prod b_p\le jY^{m^2}$, so
+\[
+       3^{6A}<n^2\le Y^{4m+5m^2}j^5
+         =3^{20m^2+25m^3}j^5\le3^A j^5 .
+\]
+Here $A\ge m^4-4m^3\ge20m^2+25m^3$. Hence $j>3^A$.
+
+Each remaining $d\in D$ in the shell supplies $o(d)\ge3^A$ distinct
+reduced fractions in its orbit. All these fractions have denominator
+at most $X$, hence pairwise distance at least $X^{-2}$. Their first
+$6B$ ternary digits are $0$ or $2$, and a shared prefix would place
+two of them in the same open interval of length $3^{-6B}=X^{-2}$.
+Thus there are at most $2^{6B}$ fractions in all. The harmonic
+weight of the remaining denominators in the shell is at most
+\[
+               \frac{2^{6B}}{3^{A}3^{3A}}=\frac{64^B}{81^A}.
+\]
+This is at most $2^{-m}$, since $7(6B+m)\le44A$ by $A\ge B-4m^3$
+and $2^{11}<3^7$. Adding the four discarded weights gives a total
+harmonic weight in this shell at most
+\[
+ \frac{H^2}{2^m}+\frac{2H+H^3}{Y}+\frac{162H}{3^m}+2^{-m}
+ \ \le\ \frac{1541m^{12}}{2^m}
+ \ \le\ \frac{(3/4)^m}{3}
+ = (3/4)^{m-1}-(3/4)^m .
+\]
+The first inequality uses $H\le7m^4$. For the second,
+$4623m^{12}\le(3/2)^m$ at $m=200$ by integer arithmetic, and
+$(1+1/m)^{12}\le(101/100)^{12}<3/2$ thereafter. Summing from
+shell $m+1$ up to any finite cutoff proves the tail bound and
+hence convergence.
+\end{proof}
+
+\subsection{The residue 13}
+
+\begin{lemma}\label{lem:elem-sign}
+If $g\equiv13\pmod{24}$ is positive, then $2\not\equiv\pm3^k\pmod g$
+for every $k\ge0$.
+\end{lemma}
+\begin{proof}
+For a unit $u$ modulo $g$ write $ui\equiv\epsilon_i j_i\pmod g$
+with $\epsilon_i=\pm1$ and $1\le i,j_i\le(g-1)/2$. The $j_i$ form
+a permutation because multiplication by $u$ permutes the pairs
+$\{i,-i\}$. Consequently $\eta(u)=\prod_i\epsilon_i$ is multiplicative.
+Write $g=24h+13$. The numbers of minus signs for $-1,2,3$ are
+respectively
+\[
+  (g-1)/2=12h+6,\quad (g-1)/2-\lfloor g/4\rfloor=6h+3,\quad
+  \lfloor g/3\rfloor-\lfloor g/6\rfloor=4h+2.
+\]
+For $3$ the minus signs occur exactly when $g/2<3i<g$.
+Thus $\eta(2)=-1$ while $\eta(-1)=\eta(3)=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:elem-sieve}
+For any fixed integer $T\ge3$, all but $o(X)$ positive integers $q\le X$
+have a squarefree divisor $g\equiv13\pmod{24}$ with all prime factors
+larger than $T$.
+\end{lemma}
+\begin{proof}
+For an exception $q$ let $K$ be the residues modulo $24$ of its
+prime divisors above $T$. Call a prime $p>T$ forbidden if its residue
+lies outside $K$. Every $b\equiv13\pmod{24}$ with all prime factors
+above $T$ has a forbidden prime divisor. Otherwise replace each prime
+in its factorization by a prime divisor of $q$ above $T$ of the same
+residue. Cancel repeated factors in pairs. This preserves the residue,
+since every unit modulo $24$ squares to one, and produces the required
+squarefree divisor of $q$.
+
+Fix such a $K$. Let $P$ be any product of distinct forbidden primes,
+initially $1$, and put $R(P)=P/\varphi(P)$. We can increase $R$ by
+a fixed amount at every step. Set
+\[
+ L=24\,T!,\qquad u=1+12\prod_{j=0}^T(2j+1).
+\]
+Then $u\equiv13\pmod{24}$ and no prime at most $T$ divides $u$.
+Since $\gcd(P,L)=1$, every invertible residue modulo $P$ has a distinct
+lift $0<b<PL$ congruent to $u$ modulo $L$. Each lift is divisible by
+a forbidden prime not dividing $P$. Let $S$ consist of all such new
+primes below $PL$, and put $P'=P\prod_{p\in S}p$. Counting multiples
+and expanding a finite product give
+\[
+ \varphi(P)\le PL\sum_{p\in S}\frac1p,\qquad
+ \frac{R(P')}{R(P)}=\prod_{p\in S}\left(1+\frac1{p-1}\right)
+ \ge1+\sum_{p\in S}\frac1p .
+\]
+Thus $R(P')\ge R(P)+1/L$. The integers avoiding all forbidden primes
+occupy at most $\varphi(P)$ places per block of length $P$. Their
+upper density is at most $1/R(P)$ for every step and hence zero.
+There are only finitely many $K$.
+\end{proof}
+
+\subsection{A return or a forbidden denominator}
+
+\begin{lemma}\label{lem:elem-carry}
+Let $M\equiv1\pmod3$ be positive, $q=M+1$. Suppose $q$ has a
+divisor $g\equiv13\pmod{24}$ and no $d\in D$ dividing $q$
+shares a prime with $g$. Then a reachable carry has two return paths
+with distinct first input digits.
+\end{lemma}
+\begin{proof}
+Write $n=2c+1$ for the carry $c$. The starting value is one and
+every reachable value satisfies $0<n<q$, since the carry stays in
+$[0,M/2)$ under $3c'=c+Ma-b$ with $a,b\in\{0,1\}$. In these coordinates
+\[
+                 3n'=n+2aq+2(1-a-b).
+\]
+Keep only values not divisible by $g$ and paths from one using these
+values. At a vertex with a single original exit, $a+b=1$, so
+$3n'\equiv n\pmod g$ and the exit survives. At a vertex with two
+original exits, $3n'\equiv n\pm2\pmod g$ and at least one survives.
+Choose a retained vertex from which the fewest vertices are reachable,
+including itself. Every vertex it reaches has the same reachable set
+by minimality. If any of these vertices has two retained exits, both
+lead back to it along suitable paths, as required.
+
+Otherwise the chosen vertex lies on a cycle with one retained exit at
+each step. If all its exits were originally single, the fractions
+$r=n/q$ satisfy $3r'=r+2a$ on the cycle. Thus the map $r\mapsto3r\bmod1$
+traverses the cycle backwards and all its values lie in
+$(0,1/3)\cup(2/3,1)$. The reduced denominator lies in $D$ and divides
+$q$, which is prime to $3$. Call this denominator $d$. If $\gcd(d,g)=1$, then $g\mid q$
+implies $g\mid q/d$. This would give $g\mid n$, a contradiction.
+
+At each vertex on the cycle that originally had two exits, one was
+deleted. Thus $n\equiv\pm2\pmod g$ and the surviving edge satisfies
+$3n'\equiv2n\pmod g$. At the next such vertex, say after $k\ge1$
+edges, the intervening single exits give
+$3^k n_{\rm next}\equiv2n\pmod g$. Both endpoints are $\pm2$
+modulo $g$, so cancelling $2$ modulo the odd integer $g$ contradicts Lemma~\ref{lem:elem-sign}.
+\end{proof}
+
+\pagebreak[2]
+\begin{theorem}\label{thm:elem-density}
+The count of multipliers of positive Hausdorff dimension satisfies
+$M_H(X)=X/2+o(X)$.
+\end{theorem}
+\begin{proof}
+Let $B(n)$ count the positive $M\le n$ congruent to $1$ modulo
+$3$ for which the intersection has dimension zero.
+Fix $m\ge200$ and put $T=3^{3m^4}$. Except for $o(n)$ values,
+$q=M+1$ admits the divisor of Lemma~\ref{lem:elem-sieve}.
+If a denominator in $D$ dividing $q$ shares a prime with this
+divisor, it exceeds $T$. Counting its multiples and applying
+Lemmas~\ref{lem:elem-sum} and~\ref{lem:elem-carry} gives
+\[
+              B(n)\le o(n)+(n+1)(3/4)^m .
+\]
+The little-oh term is for fixed $m$. Letting $n$ and then $m$ grow
+gives $B(n)=o(n)$.
+
+The remaining step is an exact recurrence. Numbers congruent to
+$2$ modulo $3$ give only the zero input, and multiplying by three
+shifts the output. Thus
+\[
+    M_H(n)+B(n)=M_H(\lfloor n/3\rfloor)+\lfloor(n+2)/3\rfloor .
+\]
+Writing $e(n)=|M_H(n)-n/2|$ gives
+$e(n)\le e(\lfloor n/3\rfloor)+B(n)+1$.
+For any $\delta>0$ choose $N$ so that $B(n)+1\le2\delta n/3$
+for $n\ge N$. Induction yields $e(n)\le\delta n+N$ for all $n$,
+which proves the result, also for real cutoffs by taking floors.
+\end{proof}
+
+In particular the bounds $C(X)/X\le5/12+o(1)$ and
+$C(2\cdot3^j)/(2\cdot3^j)\le5/16+o(1)$ give lower limits of at
+least $1/12$ and $3/16$, respectively, for the corresponding
+proportions $(M_H-C)/X$. Since
+$C(X)/M_H(X)=2C(X)/X+o(1)$, the difference between the upper and
+lower limits of this conditional proportion is at least $1/6$.
+
+\section*{Proof status and sources}
+The accompanying Lean~4.19 project contains proofs of the numbered
+results. The core integer estimates require only the standard library.
+The full project uses Mathlib~4.19 for real numbers, limits, finite
+arithmetic and Hausdorff measure. It imports no theorem specific to
+these Cantor intersections. In particular the density estimate does
+not assume a distribution law for primes or multiplicative orders.
+
+The public statements in \texttt{Lagarias.lean} count ordinary ternary
+representations using \texttt{Nat.digits} and intersections using
+\texttt{dimH} on the ring of $3$-adic integers. The digit map is proved
+isometric on the admitted inputs. Real digit expansions are specified
+by the digits of $\lfloor3^j x\rfloor$ at every depth. Polynomial
+identities use coefficient convolution, with evaluation and divisibility
+transferred to $\mathbb Z[t]$ in \texttt{PolyBridge.lean}.
+The verification index identifies the exact statements and conventions.
+
+The \href{https://github.com/ppadfoot/lagarias-ternary-quotients/blob/v5.0.0/formalization/Lagarias.lean}{\underline{two counting theorems}}
+are \texttt{problem\_1\_10} and \texttt{problem\_1\_11}.
+The common criterion is
+\href{https://github.com/ppadfoot/lagarias-ternary-quotients/blob/v5.0.0/formalization/ZeroCut.lean}{\underline{\texttt{three\_tests}}}.
+For prescribed words see
+\href{https://github.com/ppadfoot/lagarias-ternary-quotients/blob/v5.0.0/formalization/MetricExact.lean}{\underline{\texttt{padic\_fixed\_returns}}}.
+The \href{https://github.com/ppadfoot/lagarias-ternary-quotients/blob/v5.0.0/formalization/Index.md}{\underline{theorem index}}
+and \href{https://github.com/ppadfoot/lagarias-ternary-quotients/blob/v5.0.0/formalization/README.md}{\underline{build instructions}}
+refer to the same GitHub tag. With the Mathlib cache installed, run
+\texttt{python3 verify.py} in \texttt{formalization/}.
+
+The comparison uses only qualitative density. The large threshold in
+Lemma~\ref{lem:elem-sum} gives little information at moderate scales.
+Proposition~\ref{prop:loss} identifies the separate question of
+whether $S(n)=o(n)$.
+
+This version supersedes \cite{Vfour}.
+OpenAI ChatGPT and Codex assisted with the mathematical
+arguments, text, Lean development and internal review. No external
+peer review is claimed.
+
+\noindent\href{mailto:yuzhakovtimofei@gmail.com}{yuzhakovtimofei@gmail.com}
 \quad$\cdot$\quad\href{https://ppadfoot.github.io/}{ppadfoot.github.io}
 
 \clearpage
-\begin{thebibliography}{99}
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
 \bibitem{AL}
 W. C. Abram and J. C. Lagarias,
 \emph{Intersections of multiplicative translates of $3$-adic Cantor sets},
@@ -1531,6 +1246,12 @@ J. H. Bai, J. Meleshko, S. Riasat and J. Shallit,
 Integers \textbf{22} (2022), A96.
 \href{https://math.colgate.edu/~integers/w96/w96.pdf}{Journal version}.
 \href{https://arxiv.org/abs/2202.13694}{arXiv:2202.13694}.
+
+\bibitem{Vfour}
+T. Iuzhakov, \emph{Integer quotients of ternary Cantor numbers:
+linear growth and oscillation in Lagarias's Problem 1.10},
+preprint, version 4.0.0, 19 December 2026.
+\href{https://doi.org/10.5281/zenodo.25409432}{doi:10.5281/zenodo.25409432}.
 
 \bibitem{Vthree}
 T. Iuzhakov, \emph{Integer quotients of ternary Cantor numbers:
